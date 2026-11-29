@@ -1,10 +1,32 @@
 # Bus Mulhouse
 
-Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct.
+Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique et arceaux à vélo**.
 
 **➜ [Ouvrir la carte](https://ixxs71.github.io/bus-mulhouse/)**
 
 Application **non officielle**, sans lien avec Soléa ni avec Mulhouse Alsace Agglomération.
+
+## Les services autour du réseau
+
+Chaque service s'affiche d'une case à cocher dans le menu, et le choix est mémorisé sur l'appareil.
+
+| Service | Ce que montre sa fiche | Couverture |
+|---|---|---|
+| **VéloCité** (en direct) | Vélos disponibles, places libres, station fermée | Stations VéloCité |
+| **Parkings et P+Tram** | Capacité, gratuité, accès, site du parking | Ville de Mulhouse |
+| **Autopartage** | Emplacement, places réservées | Ville de Mulhouse |
+| **Recharge électrique** | Adresse, points de charge, puissance | Bornes Izivia de m2A |
+| **Arceaux à vélo** (à partir du zoom 15) | Nombre et type | Ville de Mulhouse |
+
+Chaque fiche a son bouton **Y aller**. Sur la carte, le repère VéloCité affiche le nombre de vélos : vert, orange à 2 ou moins, rouge à zéro.
+
+Seul VéloCité est en temps réel. Pour les parkings, il s'agit de la capacité, **pas des places libres**.
+
+<p>
+  <img src="docs/services.png" width="300" alt="Menu avec les cinq services cochés, et leurs repères sur la carte">
+</p>
+
+## Les bus et les trams
 
 <p>
   <img src="docs/carte.png" width="300" alt="Carte des lignes, des arrêts et des véhicules au centre de Mulhouse">
@@ -16,7 +38,6 @@ Application **non officielle**, sans lien avec Soléa ni avec Mulhouse Alsace Ag
 - Lignes, arrêts et véhicules, avec le choix des lignes affichées.
 - Prochains départs d'un arrêt, avec les retards quand ils sont annoncés.
 - « Autour de moi » : les 5 stations les plus proches et leurs 3 prochains départs.
-- Services autour du réseau : VéloCité (vélos disponibles), parkings et P+Tram, autopartage, recharge électrique, arceaux à vélo.
 - « Y aller » : ouvre le point dans l'application GPS (Android) ou dans Google Maps (ailleurs).
 - Installable sur téléphone ; elle démarre sans réseau sur les horaires déjà chargés.
 
