@@ -33,6 +33,18 @@ Seul VéloCité est en temps réel. Pour les parkings, il s'agit de la capacité
   <img src="docs/arret.png" width="300" alt="Prochains départs à l'arrêt Gare Centrale, avec le bouton « Y aller »">
 </p>
 
+## La ville en 3D
+
+**➜ [Ouvrir la vue 3D](https://ixxs71.github.io/bus-mulhouse/3d.html)**, ou « Voir la carte en 3D » dans le menu.
+
+Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes restent visibles à travers. Un curseur règle l'opacité, « Vue à plat » revient en vue de dessus. On y retrouve les véhicules, les arrêts, les services, « Autour de moi » et les mêmes préférences que sur la carte 2D.
+
+<p>
+  <img src="docs/vue3d.png" width="300" alt="Centre de Mulhouse en 3D, immeubles semi-transparents, lignes et véhicules">
+</p>
+
+La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteurs viennent de l'IGN, car OpenStreetMap en renseigne très peu à Mulhouse.
+
 ## Ce que fait la carte
 
 - Lignes, arrêts et véhicules, avec le choix des lignes affichées.
@@ -60,14 +72,14 @@ Seul VéloCité est en temps réel. Pour les parkings, il s'agit de la capacité
 ## Limites
 
 - L'appareil doit être réglé sur le fuseau horaire de Mulhouse (Europe/Paris).
-- Hors ligne : pas de temps réel ni de VéloCité, et le fond de carte peut manquer.
+- Hors ligne : pas de temps réel, de VéloCité ni de vue 3D, et le fond de carte peut manquer.
 - Les horaires sont reconstruits chaque nuit. La date de récupération et la période de validité figurent en bas du menu.
 
 ## Vie privée
 
 La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle part. Le fond de carte chargé autour de vous indique toutefois à OpenStreetMap la zone consultée. Aucun compte, aucune mesure d'audience dans le code.
 
-La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr, data.mulhouse-alsace.fr et nextbike. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
+La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr, data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
 ## Fonctionnement
 
@@ -80,7 +92,10 @@ Le site est entièrement statique, sans serveur applicatif.
 | Fichier | Rôle |
 |---|---|
 | `gtfs.py` | Conversion du GTFS, projection des arrêts sur les tracés |
-| `web/app.js` | Carte, horaires, positions, interface |
+| `web/horaires.js` | Calendrier, retards, positions, prochains départs |
+| `web/panneau.js` | Menu : lignes, services, « Autour de moi » |
+| `web/app.js` | Carte 2D (Leaflet) |
+| `web/3d.js` | Vue 3D (MapLibre) |
 | `web/flux.js` | Lecture du GTFS-RT, de VéloCité et de l'open data |
 | `web/sw.js` | Cache pour le démarrage hors ligne |
 
@@ -105,5 +120,6 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte | © contributeurs OpenStreetMap, ODbL |
+| [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) | Licence Ouverte 2.0 |
 
-Affichage de la carte : [Leaflet](https://leafletjs.com/) 1.9.4.
+Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.0 en 3D.

@@ -1,6 +1,12 @@
 "use strict";
-// Maquette 3D : MapLibre, immeubles de l'IGN (Plan IGN, hauteurs de la BD TOPO).
+// Vue 3D : MapLibre, immeubles de l'IGN (Plan IGN, hauteurs de la BD TOPO).
 // Le calcul est dans horaires.js, le panneau dans panneau.js, comme pour la carte 2D.
+
+// Hors ligne, la bibliothèque 3D (non mise en cache) peut manquer.
+if (!window.maplibregl) {
+  $("compte").textContent = "La vue 3D a besoin du réseau.";
+  throw new Error("MapLibre absent");
+}
 
 const TUILES_IGN = "https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf";
 const CENTRE = [7.3390, 47.7470];   // MapLibre attend [longitude, latitude]

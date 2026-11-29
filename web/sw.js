@@ -1,6 +1,6 @@
 "use strict";
 // Cache de l'application. Changer VERSION si la liste ESSENTIELS change.
-const VERSION = "bus-mulhouse-v4";
+const VERSION = "bus-mulhouse-v5";
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
 const ESSENTIELS = [
   "./", "theme.css", "style.css", "flux.js", "horaires.js", "panneau.js", "app.js", "manifest.webmanifest",
@@ -10,7 +10,7 @@ const ESSENTIELS = [
 const PORTAIL = "https://data.mulhouse-alsace.fr/";
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ESSENTIELS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(ESSENTIELS.map(u => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
@@ -25,7 +25,7 @@ async function reseauDAbord(evenement) {
   const requete = evenement.request;
   const cache = await caches.open(VERSION);
   const garde = await cache.match(requete, { ignoreSearch: true });
-  const reseau = fetch(requete).then(async reponse => {
+  const reseau = fetch(requete, { cache: "no-cache" }).then(async reponse => {
     if (reponse.ok) await cache.put(requete, reponse.clone());
     else if (garde) return garde;
     return reponse;
