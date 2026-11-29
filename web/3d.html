@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bus Mulhouse 3D</title>
+<meta name="theme-color" content="#173F61">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.css" crossorigin="anonymous">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="3d.css">
+</head>
+<body>
+<header class="entete">
+  <h1>Bus Mulhouse 3D</h1>
+  <span class="actions"><a class="btn" href="./">Carte 2D</a></span>
+  <span class="statut"><span id="compte">Chargement…</span> <span id="etat"></span></span>
+</header>
+<main>
+  <div id="plan3d"></div>
+  <div id="reglages">
+    <label>Immeubles <input id="opacite" type="range" min="0" max="100" value="55"></label>
+    <button id="aplat" aria-pressed="false">Vue à plat</button>
+    <span id="mesure" class="discret"></span>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+<script src="flux.js"></script>
+<script src="horaires.js"></script>
+<script src="3d.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+"use strict";
+// Calcul commun aux cartes 2D (app.js) et 3D (3d.js) : calendrier, horaires corrigés, positions, départs.
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const badge = l => `<span class="badge" style="background:${esc(l.couleur)};color:${esc(l.texte)}">${esc(l.nom)}</span>`;
+const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+let D, retards = { ts: 0, courses: {} };
+let actives = [], jourActif = "";
+
+// --- Calendrier --------------------------------------------------------------
+const aaaammjj = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+
+function enService(s, d) {
+  const jour = aaaammjj(d);
+  if (s.moins.includes(jour)) return false;
+  if (s.plus.includes(jour)) return true;
+  return jour >= s.d && jour <= s.f && s.j[(d.getDay() + 6) % 7] === "1";
+}
+
+// Courses de la veille (passages après minuit) et du jour.
+// L'appareil doit être réglé sur le fuseau de Mulhouse.
+function chargerJour(maintenant) {
+  const cle = aaaammjj(maintenant);
+  if (cle === jourActif) return;
+  jourActif = cle;
+  actives = [];
+  for (const decalage of [-1, 0]) {
+    const midi = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + decalage, 12);
+    const base = midi.getTime() / 1000 - 12 * 3600;   // référence horaire GTFS
+    const ok = D.services.map(s => enService(s, midi));
+    for (const [id, p, f, depart, s] of D.courses) {
+      if (!ok[s]) continue;
+      const profil = D.profils[f];
+      actives.push({ cle: id + "|" + aaaammjj(midi), id, p: D.parcours[p], profil,
+                     debut: base + depart, fin: base + depart + profil[profil.length - 1] });
+    }
+  }
+}
+
+// --- Horaires corrigés --------------------------------------------------------
+function horaires(c) {
+  const n = c.p.a.length;
+  const arr = new Array(n), dep = new Array(n), saute = new Array(n).fill(false);
+  for (let i = 0; i < n; i++) { arr[i] = c.debut + c.profil[2 * i]; dep[i] = c.debut + c.profil[2 * i + 1]; }
+  const rt = retards.courses[c.id];
+  if (!rt) return { arr, dep, saute, direct: false, annule: false, retard: null };
+
+  const connus = c.p.q.map((seq, i) => {
+    const u = rt.arrets[seq];
+    if (!u) return null;
+    const [ah, ar, dh, dr, passe] = u;
+    saute[i] = !!passe;
+    const a = ah != null ? ah - arr[i] : ar;
+    const d = dh != null ? dh - dep[i] : dr;
+    if (a == null && d == null) return null;
+    return [a ?? d, d ?? a];
+  });
+  const premier = connus.find(x => x);
+  // Un écart de plus de 2 h désigne la même course un autre jour.
+  if (!rt.annule && (!premier || Math.abs(premier[0]) > 7200)) return { arr, dep, saute, direct: false, annule: false, retard: null };
+
+  let report = premier ? premier[0] : 0, precedent = -Infinity;
+  const retard = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const k = connus[i] ?? [report, report];
+    report = k[1];
+    retard[i] = k[1];
+    arr[i] = Math.max(precedent, arr[i] + k[0]);
+    dep[i] = Math.max(arr[i], dep[i] + k[1]);
+    precedent = dep[i];
+  }
+  return { arr, dep, saute, direct: true, annule: rt.annule, retard };
+}
+
+// --- Position -----------------------------------------------------------------
+function pointSurTrace(trace, s) {
+  const { pts, cum } = trace;
+  let bas = 0, haut = cum.length - 1;
+  while (haut - bas > 1) { const m = (bas + haut) >> 1; if (cum[m] <= s) bas = m; else haut = m; }
+  const longueur = cum[haut] - cum[bas];
+  const u = longueur ? Math.min(1, Math.max(0, (s - cum[bas]) / longueur)) : 0;
+  return [pts[bas][0] + u * (pts[haut][0] - pts[bas][0]), pts[bas][1] + u * (pts[haut][1] - pts[bas][1])];
+}
+
+function position(c, h, t) {
+  const n = c.p.a.length;
+  if (t < h.arr[0] || t > h.arr[n - 1]) return null;
+  let i = 0;
+  while (i < n - 1 && h.arr[i + 1] <= t) i++;
+  const trace = D.traces[c.p.t];
+  if (i === n - 1 || t <= h.dep[i]) return { point: pointSurTrace(trace, c.p.d[i]), suivant: i };
+  const duree = h.arr[i + 1] - h.dep[i];
+  const u = duree > 0 ? (t - h.dep[i]) / duree : 1;
+  return { point: pointSurTrace(trace, c.p.d[i] + u * (c.p.d[i + 1] - c.p.d[i])), suivant: i + 1 };
+}
+
+function texteRetard(sec) {
+  const m = Math.round(sec / 60);
+  if (m === 0) return "à l'heure";
+  return m > 0 ? `<span class="alerte">retard ${m} min</span>` : `<span class="succes">avance ${-m} min</span>`;
+}
+
+async function rafraichirRetards() {
+  if (document.hidden) return;
+  try {
+    const reponse = await fetch(URL_RT, { cache: "no-store" });
+    if (!reponse.ok) throw new Error(reponse.status);
+    const r = lireRetards(new Uint8Array(await reponse.arrayBuffer()));
+    retards = Date.now() / 1000 - r.ts < 180 ? r : { ts: 0, courses: {} };
+  } catch {
+    // Coupure brève : on garde le dernier relevé tant qu'il a moins de 3 min.
+    if (Date.now() / 1000 - retards.ts >= 180) retards = { ts: 0, courses: {} };
+  }
+}
+
+const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 74700);
+
+// Une station = les quais de même nom à moins de 200 m du quai choisi.
+function quaisVoisins(arret) {
+  const ici = D.arrets[arret];
+  return new Set(D.arrets.map((a, i) => [a, i])
+    .filter(([a]) => a[2] === ici[2] && metres(a, ici) < 200)
+    .map(([, i]) => i));
+}
+
+function departs(arret, nombre) {
+  const t = Date.now() / 1000, passages = [], quais = quaisVoisins(arret);
+  for (const c of actives) {
+    if (c.fin + 3600 < t || c.debut > t + 4 * 3600) continue;
+    const i = c.p.a.findIndex(a => quais.has(a));
+    if (i < 0 || i === c.p.a.length - 1) continue;   // terminus : pas de départ
+    const h = horaires(c);
+    if (h.annule || h.saute[i] || h.dep[i] < t) continue;
+    passages.push({ quand: h.dep[i], c, h, i });
+  }
+  passages.sort((a, b) => a.quand - b.quand);
+  const lignes = passages.slice(0, nombre).map(x =>
+    `<div class="passage">${hhmm(x.quand)} ${badge(D.lignes[x.c.p.l])} ${esc(x.c.p.dir)} ` +
+    (x.h.direct ? texteRetard(x.h.retard[x.i]) : '<span class="discret">théorique</span>') + "</div>");
+  return lignes.join("") || "<div>Aucun départ dans les 4 h.</div>";
+}
+
+// Android : « geo: » ouvre l'application GPS du téléphone. Ailleurs : Google Maps.
+const ANDROID = /Android/i.test(navigator.userAgent);
+function itineraire(lat, lon, nom) {
+  const url = ANDROID
+    ? `geo:0,0?q=${lat},${lon}(${encodeURIComponent(nom.replace(/[()]/g, " "))})`
+    : `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lon}`;
+  return `<a class="y-aller" href="${esc(url)}"${ANDROID ? "" : ' target="_blank" rel="noopener"'}>Y aller</a>`;
+}
+
+const ficheArret = a => {
+  const [lat, lon, nom] = D.arrets[a];
+  return `<b>${esc(nom)}</b>${departs(a, 8)}${itineraire(lat, lon, `Arrêt ${nom}`)}`;
+};
+
+// --- Véhicules ------------------------------------------------------------------
+// Positions à l'instant t des courses des lignes affichées.
+function vehiculesEnCours(t, visibles) {
+  const liste = [];
+  let annulees = 0;
+  for (const c of actives) {
+    if (t < c.debut - 900 || t > c.fin + 3600) continue;
+    if (!visibles.has(c.p.l)) continue;
+    const h = horaires(c);
+    const pos = position(c, h, t);
+    if (!pos) continue;
+    if (h.annule) { annulees++; continue; }
+    liste.push({ c, h, pos, ligne: D.lignes[c.p.l] });
+  }
+  return { liste, annulees };
+}
+
+const classeVehicule = (ligne, direct) => `vehicule ${ligne.groupe} ${direct ? "" : "theorique"}`;
+const largeurVehicule = ligne => Math.max(24, 8 + 7 * ligne.nom.length);
+const contenuVehicule = ligne => `<div style="background:${esc(ligne.couleur)};color:${esc(ligne.texte)}">${esc(ligne.nom)}</div>`;
+
+function ficheVehicule(ligne, c, h, pos) {
+  const j = pos.suivant;
+  return `${badge(ligne)} <b>→ ${esc(c.p.dir)}</b><br>` +
+    `Prochain arrêt : ${esc(D.arrets[c.p.a[j]][2])} à ${hhmm(h.arr[j])}<br>` +
+    (h.direct ? texteRetard(h.retard[j]) : '<span class="discret">horaire théorique</span>');
+}
+
+function etatReseau(nombre, direct, annulees, t) {
+  return {
+    compte: `${nombre} véhicules, ${direct} en temps réel` + (annulees ? ` · ${annulees} annulé(s)` : ""),
+    etat: retards.ts && t - retards.ts < 180 ? "" : "· Temps réel indisponible : horaires théoriques"
+  };
+}
