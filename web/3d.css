@@ -1,5 +1,5 @@
 /* Compléments de la vue 3D ; le reste vient de theme.css et style.css. */
-header .btn { text-decoration: none; display: inline-block; }
+#zone3d { position: relative; flex: 1; min-width: 0; display: flex; }
 #plan3d { flex: 1; min-width: 0; }
 #reglages { position: absolute; z-index: 2; left: var(--esp-m); bottom: calc(52px + env(safe-area-inset-bottom));   /* laisse voir les mentions IGN et OpenStreetMap */ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-m); max-width: calc(100% - 2 * var(--esp-m)); padding: var(--esp-m) var(--esp-l); background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 #reglages label { display: flex; align-items: center; gap: var(--esp-m); }
@@ -8,6 +8,7 @@ header .btn { text-decoration: none; display: inline-block; }
 /* Repères HTML posés par MapLibre : la taille est fixée par le script. */
 .maplibregl-marker.vehicule { height: 22px; cursor: pointer; }
 .maplibregl-marker.vehicule.tram { z-index: 1; }
+.maplibregl-marker.moi { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #fff; background: var(--primaire); box-shadow: 0 1px 4px rgba(0,0,0,.45); z-index: 2; }
 .maplibregl-popup { z-index: 3; }
 .maplibregl-popup-content { font: 14px/1.5 var(--police); color: var(--texte); background: var(--surface); }
 .maplibregl-popup-content a.y-aller { display: inline-block; margin-top: var(--esp-m); padding: 6px 14px; border-radius: var(--rayon); background: var(--primaire); color: var(--sur-primaire); font-weight: 600; text-decoration: none; }

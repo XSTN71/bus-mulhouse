@@ -1,14 +1,16 @@
 "use strict";
-// Maquette 3D : MapLibre, immeubles de l'IGN (Plan IGN, hauteurs de la BD TOPO), lignes, arrêts, véhicules.
-// Le calcul des positions vient de horaires.js, comme pour la carte 2D.
+// Maquette 3D : MapLibre, immeubles de l'IGN (Plan IGN, hauteurs de la BD TOPO).
+// Le calcul est dans horaires.js, le panneau dans panneau.js, comme pour la carte 2D.
 
 const TUILES_IGN = "https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf";
 const CENTRE = [7.3390, 47.7470];   // MapLibre attend [longitude, latitude]
 const INCLINAISON = 58;
-const TACTILE = matchMedia("(pointer: coarse)").matches;
-const visibles = new Set(), vehicules = new Map();
+const vehicules = new Map(), services = new Map();
 const tailleFiche = () => `${Math.min(420, window.innerWidth - 40)}px`;
 const versGeo = ([lat, lon]) => [lon, lat];
+const variable = nom => getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
+const collection = features => ({ type: "FeatureCollection", features });
+const pointGeo = (lat, lon, properties) => ({ type: "Feature", properties, geometry: { type: "Point", coordinates: [lon, lat] } });
 
 const plan = new maplibregl.Map({
   container: "plan3d",
@@ -32,25 +34,31 @@ const plan = new maplibregl.Map({
 });
 plan.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
 
-function ajouterCouches() {
+const ouvrirFiche = (lonlat, html) => new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 8 }).setLngLat(lonlat).setHTML(html).addTo(plan);
+
+// --- Lignes, arrêts, immeubles --------------------------------------------------
+function reseauVisible() {
   const traces = new Map(), arrets = new Set();
   for (const p of D.parcours) {
     if (!visibles.has(p.l)) continue;
     traces.set(p.t, p.l);
     p.a.forEach(a => arrets.add(a));
   }
-  const collection = features => ({ type: "geojson", data: { type: "FeatureCollection", features } });
+  return {
+    lignes: collection([...traces].map(([t, l]) => ({
+      type: "Feature",
+      properties: { couleur: D.lignes[l].couleur, tram: D.lignes[l].groupe === "tram" ? 1 : 0 },
+      geometry: { type: "LineString", coordinates: D.traces[t].pts.map(versGeo) }
+    }))),
+    arrets: collection([...arrets].map(a => pointGeo(D.arrets[a][0], D.arrets[a][1], { a })))
+  };
+}
 
-  plan.addSource("lignes", collection([...traces].map(([t, l]) => ({
-    type: "Feature",
-    properties: { couleur: D.lignes[l].couleur, tram: D.lignes[l].groupe === "tram" ? 1 : 0 },
-    geometry: { type: "LineString", coordinates: D.traces[t].pts.map(versGeo) }
-  }))));
-  plan.addSource("arrets", collection([...arrets].map(a => ({
-    type: "Feature", properties: { a }, geometry: { type: "Point", coordinates: versGeo(D.arrets[a]) }
-  }))));
+function ajouterCouches() {
+  for (const nom of ["lignes", "arrets", "precision"]) plan.addSource(nom, { type: "geojson", data: collection([]) });
 
   // Ordre des couches : tout ce qui est au sol d'abord, les immeubles translucides par-dessus.
+  plan.addLayer({ id: "precision", type: "fill", source: "precision", paint: { "fill-color": variable("--primaire"), "fill-opacity": .15 } });
   plan.addLayer({
     id: "lignes", type: "line", source: "lignes",
     layout: { "line-join": "round", "line-cap": "round", "line-sort-key": ["get", "tram"] },
@@ -69,15 +77,125 @@ function ajouterCouches() {
       "fill-extrusion-opacity": $("opacite").value / 100
     }
   });
-
-  plan.on("click", "arrets", e => {
-    const a = e.features[0].properties.a;
-    new maplibregl.Popup({ maxWidth: tailleFiche() }).setLngLat(versGeo(D.arrets[a])).setHTML(ficheArret(a)).addTo(plan);
-  });
-  plan.on("mouseenter", "arrets", () => plan.getCanvas().style.cursor = "pointer");
-  plan.on("mouseleave", "arrets", () => plan.getCanvas().style.cursor = "");
 }
 
+// --- Services : dessinés par la carte, au-dessus des immeubles ------------------------
+// Une image par couple couleur / texte : des centaines de repères HTML ralentiraient un téléphone.
+function imageRepere(classe, symbole) {
+  const nom = `repere ${classe} ${symbole}`;
+  if (plan.hasImage(nom)) return nom;
+  const [service, etat] = classe.split(" ");
+  const teinte = variable({ parkings: "--primaire", autopartage: "--accent", recharge: "--alerte",
+                            velocite: etat === "vide" ? "--erreur" : etat === "peu" ? "--alerte" : "--succes" }[service]);
+  const toile = document.createElement("canvas");
+  toile.width = 48;
+  toile.height = 44;
+  const g = toile.getContext("2d");
+  g.scale(2, 2);
+  g.fillStyle = variable("--surface");
+  g.strokeStyle = teinte;
+  g.lineWidth = 2;
+  g.beginPath();
+  g.roundRect(1.5, 1.5, 21, 19, service === "velocite" ? 9.5 : 4);
+  g.fill();
+  g.stroke();
+  g.fillStyle = teinte;
+  g.font = `700 11px ${variable("--police")}`;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillText(symbole, 12, 11.5);
+  plan.addImage(nom, g.getImageData(0, 0, 48, 44), { pixelRatio: 2 });
+  return nom;
+}
+
+function creerGroupe(nom) {
+  const id = `service-${nom}`;
+  plan.addSource(id, { type: "geojson", data: collection([]) });
+  const couche = nom === "arceaux"
+    ? { id, type: "circle", source: id, paint: { "circle-radius": 2.5, "circle-color": variable("--texte-discret"), "circle-opacity": .8 } }
+    : { id, type: "symbol", source: id, layout: { "icon-image": ["get", "image"], "icon-allow-overlap": true, "icon-ignore-placement": true } };
+  // Les arceaux, très nombreux, restent sous les autres repères.
+  plan.addLayer(couche, nom === "arceaux" ? "service-velocite" : undefined);
+  plan.setLayoutProperty(id, "visibility", "none");
+
+  const groupe = {
+    points: [], maj: 0,
+    afficher: oui => plan.setLayoutProperty(id, "visibility", oui ? "visible" : "none"),
+    remplir(points, maj) {
+      groupe.points = points;
+      groupe.maj = nom === "velocite" ? maj : 0;
+      plan.getSource(id).setData(collection(points.map((p, i) => {
+        const a = nom === "arceaux" ? null : apparence(nom, p);
+        return pointGeo(p.lat, p.lon, a ? { i, image: imageRepere(a.classe, a.symbole) } : { i });
+      })));
+    }
+  };
+  services.set(id, groupe);
+  return groupe;
+}
+
+// Un toucher : le service s'il y en a un sous le doigt, sinon l'arrêt.
+function toucher(e) {
+  if (e.originalEvent.target !== plan.getCanvas()) return;   // repère de véhicule : il a sa propre fiche
+  const marge = TACTILE ? 10 : 3, { x, y } = e.point;
+  const trouve = plan.queryRenderedFeatures([[x - marge, y - marge], [x + marge, y + marge]], { layers: [...services.keys(), "arrets"] })[0];
+  if (!trouve) {
+    if (ETROIT.matches) ouvrirPanneau(false);
+    return;
+  }
+  if (trouve.layer.id === "arrets") {
+    const a = trouve.properties.a;
+    ouvrirFiche(versGeo(D.arrets[a]), ficheArret(a));
+  } else {
+    const groupe = services.get(trouve.layer.id), p = groupe.points[trouve.properties.i];
+    ouvrirFiche([p.lon, p.lat], fiche(p, groupe.maj));
+  }
+}
+
+// --- Position -----------------------------------------------------------------
+let repereMoi;
+
+// Cercle de précision, en mètres, sous forme de polygone.
+function cercle([lat, lon], rayon) {
+  const bord = Array.from({ length: 49 }, (_, i) => {
+    const angle = i * Math.PI / 24;
+    return [lon + rayon * Math.cos(angle) / 74700, lat + rayon * Math.sin(angle) / 111195];
+  });
+  return collection([{ type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [bord] } }]);
+}
+
+// --- Ce que le panneau attend de la carte --------------------------------------------
+const carte = {
+  zoom: () => plan.getZoom() + 1,   // à zoom égal, MapLibre est d'un cran plus près que Leaflet
+
+  redessiner() {
+    const r = reseauVisible();
+    plan.getSource("lignes").setData(r.lignes);
+    plan.getSource("arrets").setData(r.arrets);
+    animer();
+  },
+
+  creerGroupe,
+
+  montrerPosition(ou, precision, couvert) {
+    plan.getSource("precision").setData(cercle(ou, precision));
+    if (!repereMoi) {
+      const element = document.createElement("div");
+      element.className = "moi";
+      repereMoi = new maplibregl.Marker({ element }).setLngLat(versGeo(ou)).addTo(plan);
+    }
+    repereMoi.setLngLat(versGeo(ou));
+    plan.easeTo({ center: versGeo(ou), zoom: 16, offset: [0, -couvert / 2], duration: 0 });
+  },
+
+  montrerStation(a) {
+    const ou = versGeo(D.arrets[a]);
+    plan.easeTo({ center: ou, zoom: 16.5 });
+    ouvrirFiche(ou, ficheArret(a));
+  }
+};
+
+// --- Véhicules ------------------------------------------------------------------
 function animer() {
   if (document.hidden) return;
   const maintenant = new Date(), t = maintenant.getTime() / 1000;
@@ -94,15 +212,15 @@ function animer() {
       const element = document.createElement("div");
       element.style.width = `${largeurVehicule(ligne)}px`;
       element.innerHTML = contenuVehicule(ligne);
-      const fiche = new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 14 });
-      v = { element, fiche, marqueur: new maplibregl.Marker({ element }).setLngLat(versGeo(pos.point)).setPopup(fiche).addTo(plan) };
+      const bulle = new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 14 });
+      v = { element, bulle, marqueur: new maplibregl.Marker({ element }).setLngLat(versGeo(pos.point)).setPopup(bulle).addTo(plan) };
       vehicules.set(c.cle, v);
     }
     // classList, pour ne pas écraser les classes posées par MapLibre.
     classeVehicule(ligne, true).trim().split(" ").forEach(nom => v.element.classList.add(nom));
     v.element.classList.toggle("theorique", !h.direct);
     v.marqueur.setLngLat(versGeo(pos.point));
-    v.fiche.setHTML(ficheVehicule(ligne, c, h, pos));
+    v.bulle.setHTML(ficheVehicule(ligne, c, h, pos));
   }
 
   for (const [cle, v] of vehicules) {
@@ -126,17 +244,24 @@ function mesurerFluidite() {
   });
 }
 
+// --- Démarrage -----------------------------------------------------------------
 async function demarrer() {
   D = await (await fetch("data/donnees.json")).json();
-  // Mêmes lignes que sur la carte 2D.
-  let gardees = null;
-  try { gardees = JSON.parse(localStorage.getItem("lignes")); } catch { /* stockage indisponible */ }
-  D.lignes.forEach((l, i) => { if (gardees ? gardees.includes(l.nom) : l.groupe !== "scolaire") visibles.add(i); });
+  afficherValidite();
   chargerJour(new Date());
 
   await new Promise(fin => plan.loaded() ? fin() : plan.once("load", fin));
   ajouterCouches();
+  construirePanneau();
+  construireCouches();
+  appliquerSelection();
+  brancherPanneau();
   mesurerFluidite();
+
+  plan.on("zoomend", afficherCouches);
+  plan.on("click", toucher);
+  plan.on("mouseenter", "arrets", () => plan.getCanvas().style.cursor = "pointer");
+  plan.on("mouseleave", "arrets", () => plan.getCanvas().style.cursor = "");
 
   $("opacite").oninput = () => plan.setPaintProperty("immeubles", "fill-extrusion-opacity", $("opacite").value / 100);
   $("aplat").onclick = () => {
@@ -147,7 +272,6 @@ async function demarrer() {
   };
 
   const actualiser = async () => { await rafraichirRetards(); animer(); };
-  animer();
   actualiser();
   setInterval(animer, 1000);
   setInterval(actualiser, 30000);

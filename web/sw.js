@@ -1,9 +1,9 @@
 "use strict";
 // Cache de l'application. Changer VERSION si la liste ESSENTIELS change.
-const VERSION = "bus-mulhouse-v3";
+const VERSION = "bus-mulhouse-v4";
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
 const ESSENTIELS = [
-  "./", "theme.css", "style.css", "flux.js", "horaires.js", "app.js", "manifest.webmanifest",
+  "./", "theme.css", "style.css", "flux.js", "horaires.js", "panneau.js", "app.js", "manifest.webmanifest",
   "icones/icone-192.png", "data/donnees.json",
   LEAFLET + "leaflet.min.css", LEAFLET + "leaflet.min.js"
 ];
