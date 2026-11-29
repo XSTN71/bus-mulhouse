@@ -220,7 +220,19 @@ function departs(arret, nombre) {
   return lignes.join("") || "<div>Aucun départ dans les 4 h.</div>";
 }
 
-const ficheArret = a => `<b>${esc(D.arrets[a][2])}</b>${departs(a, 8)}`;
+// Android : « geo: » ouvre l'application GPS du téléphone. Ailleurs : Google Maps.
+const ANDROID = /Android/i.test(navigator.userAgent);
+function itineraire(lat, lon, nom) {
+  const url = ANDROID
+    ? `geo:0,0?q=${lat},${lon}(${encodeURIComponent(nom.replace(/[()]/g, " "))})`
+    : `https://www.google.com/maps/dir/?api=1&destination=${lat}%2C${lon}`;
+  return `<a class="y-aller" href="${esc(url)}"${ANDROID ? "" : ' target="_blank" rel="noopener"'}>Y aller</a>`;
+}
+
+const ficheArret = a => {
+  const [lat, lon, nom] = D.arrets[a];
+  return `<b>${esc(nom)}</b>${departs(a, 8)}${itineraire(lat, lon, `Arrêt ${nom}`)}`;
+};
 
 function dessinerReseau() {
   coucheLignes.clearLayers();
@@ -327,7 +339,8 @@ const icone = (classe, symbole) => L.divIcon({ className: `poi ${classe}`, iconS
 function fiche(p, maj) {
   return `<b>${esc(p.titre)}</b><br>` + p.details.map(esc).join("<br>") +
     (p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Site du parking</a>` : "") +
-    (maj ? `<br><span class="discret">relevé à ${hhmm(maj)}</span>` : "");
+    (maj ? `<br><span class="discret">relevé à ${hhmm(maj)}</span>` : "") +
+    `<br>${itineraire(p.lat, p.lon, p.titre)}`;
 }
 
 function marqueur(nom, p, maj) {

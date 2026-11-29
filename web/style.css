@@ -30,6 +30,9 @@ aside h3.groupe { cursor: pointer; }
 
 .station { width: 100%; text-align: left; font-weight: 600; margin-top: var(--esp-m); }
 
+/* Le sélecteur doit l'emporter sur la couleur des liens de Leaflet. */
+.leaflet-container a.y-aller { display: inline-block; margin-top: var(--esp-m); padding: 6px 14px; border-radius: var(--rayon); background: var(--primaire); color: var(--sur-primaire); font-weight: 600; text-decoration: none; }
+
 .couche { display: flex; align-items: center; gap: var(--esp-m); cursor: pointer; padding: 1px 0; }
 .couche .poi { width: 22px; height: 18px; flex: none; }
 .poi div, div.poi { display: flex; align-items: center; justify-content: center; height: 100%; background: var(--surface); border: 2px solid var(--teinte); border-radius: 4px; color: var(--teinte); font: 700 11px var(--police); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
