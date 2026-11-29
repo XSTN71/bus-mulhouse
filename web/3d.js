@@ -39,6 +39,10 @@ const plan = new maplibregl.Map({
   }
 });
 plan.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+// Le style suffit pour ajouter nos couches. Ne pas attendre « load » : il ne se produit qu'une fois,
+// et seulement quand toutes les tuiles sont arrivées (une tuile sans réponse bloquait la page).
+// L'écoute est posée ici, avant tout « await », pour ne pas rater l'évènement.
+const stylePret = new Promise(fin => plan.once("style.load", fin));
 
 const ouvrirFiche = (lonlat, html) => new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 8 }).setLngLat(lonlat).setHTML(html).addTo(plan);
 
@@ -256,7 +260,7 @@ async function demarrer() {
   afficherValidite();
   chargerJour(new Date());
 
-  await new Promise(fin => plan.loaded() ? fin() : plan.once("load", fin));
+  await stylePret;
   ajouterCouches();
   construirePanneau();
   construireCouches();
