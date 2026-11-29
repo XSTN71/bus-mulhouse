@@ -1,0 +1,62 @@
+/* Mise en page de l'application ; les couleurs viennent de theme.css. */
+html, body { height: 100%; }
+body { height: 100dvh; padding: 0; display: flex; flex-direction: column; }
+
+header.entete { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-m) var(--esp-l); padding: var(--esp-m) var(--esp-l); padding-top: max(var(--esp-m), env(safe-area-inset-top)); }
+header h1 { font-size: 1.1rem; }
+#heure { font-family: var(--police-mono); font-size: 1.05rem; }
+.actions { margin-left: auto; display: flex; gap: var(--esp-m); }
+.statut { font-size: .85rem; }
+header .statut { width: 100%; }
+#menu { display: none; }
+
+main { flex: 1; display: flex; min-height: 0; position: relative; }
+aside { width: 270px; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--bordure); padding: var(--esp-l); }
+aside h3 { margin-top: var(--esp-l); }
+aside h3.groupe { cursor: pointer; }
+#fermer { display: none; }
+#plan { flex: 1; min-width: 0; }
+
+.boutons, .puces { display: flex; flex-wrap: wrap; gap: var(--esp-s); }
+.puce { min-width: 38px; padding: 2px 6px; font-weight: 700; border: 1px solid rgba(0,0,0,.35); }
+.puce:hover { filter: brightness(1.08); }
+.puce[aria-pressed="false"] { opacity: .28; }
+
+.vehicule div { display: flex; align-items: center; justify-content: center; height: 100%; border: 2px solid var(--texte); font: 700 11px var(--police); box-shadow: 0 1px 4px rgba(0,0,0,.45); border-radius: 11px; }
+.vehicule.tram div { border-radius: 4px; }
+.vehicule.theorique div { border-style: dashed; opacity: .8; }
+.badge { display: inline-block; min-width: 28px; text-align: center; border-radius: 4px; padding: 0 5px; font-weight: 700; border: 1px solid rgba(0,0,0,.35); }
+.passage { margin-top: 2px; }
+
+.station { width: 100%; text-align: left; font-weight: 600; margin-top: var(--esp-m); }
+
+.couche { display: flex; align-items: center; gap: var(--esp-m); cursor: pointer; padding: 1px 0; }
+.couche .poi { width: 22px; height: 18px; flex: none; }
+.poi div, div.poi { display: flex; align-items: center; justify-content: center; height: 100%; background: var(--surface); border: 2px solid var(--teinte); border-radius: 4px; color: var(--teinte); font: 700 11px var(--police); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
+.poi.velocite div, div.poi.velocite { border-radius: 50%; }
+.poi.parkings { --teinte: var(--primaire); }
+.poi.autopartage { --teinte: var(--accent); }
+.poi.recharge { --teinte: var(--alerte); }
+.poi.arceaux { --teinte: var(--texte-discret); }
+.poi.velocite { --teinte: var(--succes); }
+.poi.velocite.peu { --teinte: var(--alerte); }
+.poi.velocite.vide { --teinte: var(--erreur); }
+
+/* Doigts : cibles plus grandes. */
+@media (pointer: coarse) {
+  button { min-height: 40px; }
+  .puce { min-width: 48px; }
+  .puces, .boutons { gap: var(--esp-m); }
+  .couche { padding: var(--esp-m) 0; }
+  .couche input { width: 20px; height: 20px; }
+}
+
+/* Téléphone : le panneau recouvre le bas de la carte. */
+@media (max-width: 700px) {
+  header h1 { font-size: 1rem; }
+  #heure { display: none; }
+  #menu { display: inline-block; }
+  aside { display: none; position: absolute; z-index: 1200; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-right: 0; border-top: 2px solid var(--primaire); box-shadow: 0 -4px 14px rgba(0,0,0,.3); padding-bottom: max(var(--esp-l), env(safe-area-inset-bottom)); }
+  body.panneau-ouvert aside { display: block; }
+  #fermer { display: block; position: sticky; top: 0; float: right; z-index: 1; }
+}

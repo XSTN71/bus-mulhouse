@@ -1,0 +1,43 @@
+name: Publier la carte
+
+# Reconstruit donnees.json à partir du GTFS du jour, puis publie web/ sur GitHub Pages.
+on:
+  push:
+    branches: [master]
+  schedule:
+    - cron: "17 3 * * *"   # chaque nuit, heure UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      # Si le téléchargement ou la conversion échoue, la version déjà en ligne reste en place.
+      - run: python construire.py --force
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+
+  publier:
+    needs: construire
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - id: deploiement
+        uses: actions/deploy-pages@v5

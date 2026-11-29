@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bus Mulhouse</title>
+<meta name="description" content="Bus et trams de l'agglomération mulhousienne sur une carte. Application non officielle.">
+<meta name="theme-color" content="#173F61">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/icone-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" crossorigin="anonymous">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="entete">
+  <h1>Bus Mulhouse</h1>
+  <span id="heure">--:--:--</span>
+  <span class="actions">
+    <button id="ici" class="btn-accent" disabled>Autour de moi</button>
+    <button id="menu" aria-expanded="false" aria-controls="panneau">Menu</button>
+  </span>
+  <span class="statut"><span id="compte">Chargement…</span> <span id="etat"></span></span>
+</header>
+<main>
+  <aside id="panneau">
+    <button id="fermer">Fermer</button>
+    <div id="proches"></div>
+    <h3>Autour du réseau</h3>
+    <div id="couches"></div>
+    <h3>Lignes affichées</h3>
+    <div class="boutons">
+      <button data-choix="tout">Tout</button>
+      <button data-choix="aucun">Aucune</button>
+      <button data-choix="tram">Trams seuls</button>
+    </div>
+    <div id="lignes"></div>
+    <hr>
+    <p class="discret">Contour plein : position calculée avec les retards annoncés.<br>
+    Contour pointillé : horaire théorique seul.<br>
+    Carré : tram. Arrondi : bus.<br>
+    Ce ne sont pas des positions GPS.</p>
+    <p class="discret">Arrêts visibles à partir du zoom 13. Touchez un arrêt pour ses prochains départs.</p>
+    <p class="discret" id="validite"></p>
+    <p class="discret">Application non officielle, sans lien avec Soléa.<br>
+    Données : m2A / Soléa et Ville de Mulhouse (Licence Ouverte 2.0), VéloCité : nextbike (CC0), fond : OpenStreetMap.<br>
+    Votre position reste sur l'appareil.</p>
+  </aside>
+  <div id="plan"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" crossorigin="anonymous"></script>
+<script src="flux.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+/* Couleurs et styles de base. Thème clair par défaut ; sombre : <html data-theme="dark">. */
+
+:root {
+  --fond: #F4F6F8;
+  --surface: #FFFFFF;
+  --surface-alt: #E9EDF1;
+  --bordure: #C9D1D9;
+  --texte: #1B2733;
+  --texte-discret: #5B6B7A;
+  --primaire: #1F5A8C;
+  --primaire-survol: #184A75;
+  --sur-primaire: #FFFFFF;
+  --accent: #C25A1E;
+  --accent-survol: #A84E19;
+  --sur-accent: #FFFFFF;
+  --entete: #173F61;
+  --sur-entete: #FFFFFF;
+  --selection: #D6E4F2;
+  --sur-selection: #1B2733;
+  --desactive: #9AA5B1;
+  --succes: #2E7D4F;
+  --alerte: #9A6700;
+  --erreur: #C0392B;
+  --a-renseigner: #FFF4CC;
+  --police: "Segoe UI", Arial, sans-serif;
+  --police-mono: Consolas, "Courier New", monospace;
+  --rayon: 6px;
+  --esp-xs: 2px;
+  --esp-s: 4px;
+  --esp-m: 8px;
+  --esp-l: 12px;
+  --esp-xl: 20px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --fond: #14191F;
+  --surface: #1C232B;
+  --surface-alt: #252E38;
+  --bordure: #3A4654;
+  --texte: #E6EBF0;
+  --texte-discret: #9AA7B4;
+  --primaire: #5B9BD5;
+  --primaire-survol: #7AB0E0;
+  --sur-primaire: #0E1620;
+  --accent: #E8843F;
+  --accent-survol: #F29A5C;
+  --sur-accent: #1A1008;
+  --entete: #0F2A42;
+  --sur-entete: #FFFFFF;
+  --selection: #2B4A68;
+  --sur-selection: #FFFFFF;
+  --desactive: #5E6B78;
+  --succes: #4CB27A;
+  --alerte: #E0B040;
+  --erreur: #F0675A;
+  --a-renseigner: #4A4020;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: var(--esp-xl);
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+h1, h2, h3 { font-weight: 600; line-height: 1.25; margin: 0 0 var(--esp-m); }
+h1 { font-size: 1.6rem; color: var(--primaire); }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.05rem; }
+a { color: var(--primaire); }
+code, pre { font-family: var(--police-mono); background: var(--surface-alt); border-radius: 3px; }
+code { padding: 1px 5px; }
+pre { padding: var(--esp-l); overflow-x: auto; }
+hr { border: 0; border-top: 1px solid var(--bordure); margin: var(--esp-xl) 0; }
+.discret { color: var(--texte-discret); font-size: .875em; }
+
+.entete {
+  background: var(--entete);
+  color: var(--sur-entete);
+  padding: var(--esp-l) var(--esp-xl);
+  margin: calc(var(--esp-xl) * -1) calc(var(--esp-xl) * -1) var(--esp-xl);
+}
+.entete h1 { color: var(--sur-entete); margin: 0; }
+
+.carte {
+  background: var(--surface);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  padding: var(--esp-l);
+}
+
+button, .btn {
+  font: inherit;
+  padding: 6px 14px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface-alt);
+  color: var(--texte);
+  cursor: pointer;
+}
+button:hover, .btn:hover { background: var(--selection); }
+button:disabled { color: var(--desactive); cursor: not-allowed; }
+.btn-primaire { background: var(--primaire); border-color: var(--primaire); color: var(--sur-primaire); font-weight: 600; }
+.btn-primaire:hover { background: var(--primaire-survol); border-color: var(--primaire-survol); }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: var(--sur-accent); font-weight: 600; }
+.btn-accent:hover { background: var(--accent-survol); border-color: var(--accent-survol); }
+
+input, select, textarea {
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--texte);
+}
+input:focus, select:focus, textarea:focus, button:focus-visible {
+  outline: 2px solid var(--primaire);
+  outline-offset: 1px;
+}
+
+table { border-collapse: collapse; width: 100%; background: var(--surface); }
+th { background: var(--entete); color: var(--sur-entete); text-align: left; font-weight: 600; }
+th, td { padding: 6px 10px; border: 1px solid var(--bordure); }
+tbody tr:nth-child(even) { background: var(--surface-alt); }
+tbody tr:hover { background: var(--selection); }
+
+.succes { color: var(--succes); }
+.alerte { color: var(--alerte); }
+.erreur { color: var(--erreur); }

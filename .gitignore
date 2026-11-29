@@ -1,0 +1,12 @@
+# Données retéléchargées et régénérées par le serveur
+data/
+web/data/
+
+# Caches Python et fichiers temporaires
+__pycache__/
+*.pyc
+*.tmp
+*.essai
+
+# Configuration locale de Claude Code
+.claude/
