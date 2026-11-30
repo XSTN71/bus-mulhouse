@@ -121,6 +121,7 @@ function fiche(p, maj) {
   return `<b>${esc(p.titre)}</b><br>` + p.details.map(esc).join("<br>") +
     (p.url ? `<br><a href="${esc(p.url)}" target="_blank" rel="noopener">Site du parking</a>` : "") +
     (maj ? `<br><span class="discret">relevé à ${hhmm(maj)}</span>` : "") +
+    (p.date ? `<br><span class="discret">Données du ${new Date(p.date).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" })}</span>` : "") +
     `<br>${itineraire(p.lat, p.lon, p.titre)}`;
 }
 
@@ -235,6 +236,7 @@ function afficherValidite() {
   const jj = s => `${s.slice(6)}/${s.slice(4, 6)}/${s.slice(0, 4)}`;
   const perimes = aaaammjj(new Date()) > D.validite[1];
   $("validite").textContent = `Horaires valables du ${jj(D.validite[0])} au ${jj(D.validite[1])}.` +
+    (D.publie ? ` Publiés le ${jj(D.publie)}.` : "") +
     (D.recupere ? ` Récupérés le ${jj(D.recupere)}.` : "") +
     (perimes ? " Ils sont périmés." : "");
   $("validite").classList.toggle("erreur", perimes);

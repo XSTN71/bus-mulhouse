@@ -3,7 +3,8 @@
 
 const URL_RT = "https://proxy.transport.data.gouv.fr/resource/solea-mulhouse-gtfs-rt";
 const URL_GBFS = flux => `https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_af/fr/${flux}.json`;
-const URL_PORTAIL = jeu => `https://data.mulhouse-alsace.fr/api/explore/v2.1/catalog/datasets/${jeu}/exports/json`;
+const URL_JEU = jeu => `https://data.mulhouse-alsace.fr/api/explore/v2.1/catalog/datasets/${jeu}`;
+const URL_PORTAIL = jeu => `${URL_JEU(jeu)}/exports/json`;
 
 // --- GTFS-RT (protobuf décodé à la main) -------------------------------------
 function lireMessage(octets) {
@@ -131,8 +132,12 @@ async function lireVelocite() {
 async function lireCouche(nom) {
   if (nom === "velocite") return lireVelocite();
   const [jeu, convertir] = JEUX[nom];
-  const fiches = await lireJson(URL_PORTAIL(jeu));
-  return { maj: 0, points: fiches.filter(f => f.geo_point_2d).map(convertir) };
+  // La Licence Ouverte demande la date de mise à jour ; sans elle, les points s'affichent quand même.
+  const [fiches, date] = await Promise.all([
+    lireJson(URL_PORTAIL(jeu)),
+    lireJson(URL_JEU(jeu)).then(j => j.metas.default.data_processed, () => null)
+  ]);
+  return { maj: 0, points: fiches.filter(f => f.geo_point_2d).map(f => ({ ...convertir(f), date })) };
 }
 
 if (typeof module !== "undefined") module.exports = { lireRetards };

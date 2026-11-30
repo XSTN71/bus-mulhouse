@@ -4,7 +4,7 @@ Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur posit
 
 **➜ [Ouvrir la carte](https://xstn71.github.io/bus-mulhouse/)**
 
-Application **non officielle**, sans lien avec Soléa ni avec Mulhouse Alsace Agglomération.
+Application **non officielle**, sans lien avec Soléa, Mulhouse Alsace Agglomération ni la Ville de Mulhouse.
 
 ## Les services autour du réseau
 
@@ -84,7 +84,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 - Les heures affichées sont celles de Mulhouse, même sur un appareil réglé sur un autre fuseau.
 - Hors ligne : pas de temps réel, de VéloCité ni de vue 3D, et le fond de carte peut manquer.
-- Les horaires sont reconstruits chaque nuit. La date de récupération et la période de validité figurent en bas du menu.
+- Les horaires sont reconstruits chaque nuit. Leur période de validité, leur date de publication et leur date de récupération figurent en bas du menu. La fiche d'un parking, d'une station d'autopartage, d'une borne ou d'un arceau porte la date de ses données.
 
 ## Vie privée
 
@@ -130,7 +130,7 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | Source | Contenu | Licence |
 |---|---|---|
 | [m2A / Soléa, GTFS](https://www.data.gouv.fr/datasets/offre-de-transport-solea-et-tram-train-en-format-gtfs-1) | Horaires, lignes, arrêts | Licence Ouverte 2.0 |
-| Soléa, GTFS-RT via transport.data.gouv.fr | Retards | voir la source |
+| [Soléa, GTFS-RT](https://www.data.gouv.fr/datasets/fr-200052264-t0014-0000-1) via transport.data.gouv.fr | Retards | Licence Ouverte 2.0 |
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; les deux tours de la 3D | © contributeurs OpenStreetMap, ODbL |

@@ -61,6 +61,8 @@ def construire(force=False):
         donnees = gtfs.preparer(ZIP)
         # La Licence Ouverte demande d'afficher la date des données.
         donnees["recupere"] = time.strftime("%Y%m%d", time.localtime(ZIP.stat().st_mtime))
+        with zipfile.ZipFile(ZIP) as z:
+            donnees["publie"] = "%04d%02d%02d" % max(f.date_time for f in z.infolist())[:3]
         print("Contrôle :", donnees["controle"])
         ecrire(SORTIE, json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
