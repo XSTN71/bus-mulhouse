@@ -42,7 +42,8 @@
     <p class="discret" id="validite"></p>
     <p class="discret">Application non officielle, sans lien avec Soléa.<br>
     Données : m2A / Soléa et Ville de Mulhouse (Licence Ouverte 2.0), VéloCité : nextbike (CC0), fond : OpenStreetMap,
-    immeubles : IGN – Plan IGN (Licence Ouverte 2.0).<br>
+    immeubles : IGN – Plan IGN (Licence Ouverte 2.0),
+    relief : <a href="https://mapterhorn.com/attribution">Mapterhorn et ses sources</a>.<br>
     Votre position reste sur l'appareil.</p>
   </aside>
   <div id="zone3d">
@@ -50,7 +51,9 @@
     <div id="reglages">
       <label>Immeubles <input id="opacite" type="range" min="0" max="100" value="55"></label>
       <button id="aplat" aria-pressed="false">Vue à plat</button>
+      <button id="relief" aria-pressed="false">Relief</button>
       <span id="mesure" class="discret"></span>
+      <span id="aide-relief" class="discret" hidden>Hauteurs doublées. Dézoomez et regardez au sud de la gare.</span>
     </div>
   </div>
 </main>

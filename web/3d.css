@@ -4,6 +4,15 @@
 #reglages { position: absolute; z-index: 2; left: var(--esp-m); bottom: calc(52px + env(safe-area-inset-bottom));   /* laisse voir les mentions IGN et OpenStreetMap */ display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-m); max-width: calc(100% - 2 * var(--esp-m)); padding: var(--esp-m) var(--esp-l); background: var(--surface); border: 1px solid var(--bordure); border-radius: var(--rayon); box-shadow: 0 2px 8px rgba(0,0,0,.3); }
 #reglages label { display: flex; align-items: center; gap: var(--esp-m); }
 #reglages input { width: 130px; padding: 0; }
+#relief[aria-pressed="true"] { background: var(--primaire); color: var(--sur-primaire); }
+#aide-relief { flex-basis: 100%; }
+#aide-relief[hidden] { display: none; }
+/* Sur téléphone, les trois réglages tiennent sur une ligne. */
+@media (max-width: 700px) {
+  #reglages { padding: var(--esp-m); }
+  #reglages input { width: 60px; }
+  #reglages button { padding-left: 9px; padding-right: 9px; }
+}
 
 /* Repères HTML posés par MapLibre : la taille est fixée par le script. */
 .maplibregl-marker.vehicule { height: 22px; cursor: pointer; }

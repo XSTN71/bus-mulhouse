@@ -11,6 +11,12 @@ if (!window.maplibregl) {
 const TUILES_IGN = "https://data.geopf.fr/tms/1.0.0/PLAN.IGN/{z}/{x}/{y}.pbf";
 const CENTRE = [7.3390, 47.7470];   // MapLibre attend [longitude, latitude]
 const INCLINAISON = 58;
+// Altitudes : tuiles Mapterhorn. Le zoom 12 (13 m par pixel) suffit pour des collines et limite le téléchargement.
+const ALTITUDES = {
+  type: "raster-dem", tiles: ["https://tiles.mapterhorn.com/{z}/{x}/{y}.webp"], encoding: "terrarium", tileSize: 512, maxzoom: 12,
+  attribution: '<a href="https://mapterhorn.com/attribution">Relief : Mapterhorn</a>'
+};
+const GROSSISSEMENT = 2;   // à l'échelle réelle, les collines de Mulhouse se voient à peine
 const vehicules = new Map(), services = new Map();
 const tailleFiche = () => `${Math.min(420, window.innerWidth - 40)}px`;
 const versGeo = ([lat, lon]) => [lon, lat];
@@ -87,6 +93,38 @@ function ajouterCouches() {
       "fill-extrusion-opacity": $("opacite").value / 100
     }
   });
+}
+
+// --- Relief : sol en volume, ombrage et teintes d'altitude, à la demande --------------
+// Rien n'est téléchargé tant que le bouton n'a pas servi.
+function creerRelief() {
+  // Deux sources pour les mêmes tuiles : MapLibre rend mieux l'ombrage avec la sienne.
+  plan.addSource("relief", ALTITUDES);
+  plan.addSource("ombre", ALTITUDES);
+  // Sous « precision », donc sous les lignes : leurs couleurs ne changent pas.
+  plan.addLayer({
+    id: "teintes", type: "color-relief", source: "ombre",
+    paint: {
+      "color-relief-opacity": .4,
+      "color-relief-color": ["interpolate", ["linear"], ["elevation"],
+        225, "#F1F4E4", 245, "#E4E7B4", 270, "#E3C477", 300, "#C98A45", 350, "#AD6F45", 600, "#8F5A3E"]
+    }
+  }, "precision");
+  plan.addLayer({ id: "ombrage", type: "hillshade", source: "ombre", paint: { "hillshade-exaggeration": .45 } }, "precision");
+}
+
+let finAide;
+
+function afficherRelief(oui) {
+  if (oui && !plan.getSource("relief")) creerRelief();
+  for (const id of ["teintes", "ombrage"]) {
+    if (plan.getLayer(id)) plan.setLayoutProperty(id, "visibility", oui ? "visible" : "none");
+  }
+  plan.setTerrain(oui ? { source: "relief", exaggeration: GROSSISSEMENT } : null);
+  $("relief").setAttribute("aria-pressed", oui);
+  $("aide-relief").hidden = !oui;
+  clearTimeout(finAide);
+  if (oui) finAide = setTimeout(() => $("aide-relief").hidden = true, 8000);   // laisse la place à la carte
 }
 
 // --- Services : dessinés par la carte, au-dessus des immeubles ------------------------
@@ -280,6 +318,12 @@ async function demarrer() {
     $("aplat").setAttribute("aria-pressed", aplat);
     $("aplat").textContent = aplat ? "Vue inclinée" : "Vue à plat";
   };
+  $("relief").onclick = () => {
+    const oui = $("relief").getAttribute("aria-pressed") !== "true";
+    garderPreference("relief", oui);
+    afficherRelief(oui);
+  };
+  if (lirePreference("relief")) afficherRelief(true);
 
   const actualiser = async () => { await rafraichirRetards(); animer(); };
   actualiser();

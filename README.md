@@ -43,6 +43,8 @@ Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes reste
   <img src="docs/vue3d.png" width="300" alt="Centre de Mulhouse en 3D, immeubles semi-transparents, lignes et véhicules">
 </p>
 
+Le bouton « Relief » soulève le terrain et le teinte selon l'altitude. Les hauteurs y sont doublées : le centre est plat, les collines se voient en dézoomant vers le sud. Les tuiles d'altitude se téléchargent seulement quand le relief est activé.
+
 La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteurs viennent de l'IGN, car OpenStreetMap en renseigne très peu à Mulhouse.
 
 ## Ce que fait la carte
@@ -79,7 +81,7 @@ La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteur
 
 La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle part. Le fond de carte chargé autour de vous indique toutefois à OpenStreetMap la zone consultée. Aucun compte, aucune mesure d'audience dans le code.
 
-La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr, data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
+La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr, data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
 ## Fonctionnement
 
@@ -121,5 +123,6 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | nextbike, GBFS | VéloCité | CC0 1.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte | © contributeurs OpenStreetMap, ODbL |
 | [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) | Licence Ouverte 2.0 |
+| [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
 
 Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.0 en 3D.
