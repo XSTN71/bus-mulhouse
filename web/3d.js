@@ -93,6 +93,18 @@ function ajouterCouches() {
       "fill-extrusion-opacity": $("opacite").value / 100
     }
   });
+  // L'IGN donne 4 m à la Tour de l'Europe et ne connaît la tour hertzienne que comme un point :
+  // les deux sont décrites à part (tours.json). Sans « minzoom », elles servent de repères de loin.
+  plan.addSource("tours", { type: "geojson", data: "tours.json" });
+  plan.addLayer({
+    id: "tours", type: "fill-extrusion", source: "tours",
+    paint: {
+      "fill-extrusion-base": ["get", "base"],
+      "fill-extrusion-height": ["get", "hauteur"],
+      "fill-extrusion-color": "#5F6B7A",
+      "fill-extrusion-opacity": $("opacite").value / 100
+    }
+  });
 }
 
 // --- Relief : sol en volume, ombrage et teintes d'altitude, à la demande --------------
@@ -311,7 +323,7 @@ async function demarrer() {
   plan.on("mouseenter", "arrets", () => plan.getCanvas().style.cursor = "pointer");
   plan.on("mouseleave", "arrets", () => plan.getCanvas().style.cursor = "");
 
-  $("opacite").oninput = () => plan.setPaintProperty("immeubles", "fill-extrusion-opacity", $("opacite").value / 100);
+  $("opacite").oninput = () => ["immeubles", "tours"].forEach(id => plan.setPaintProperty(id, "fill-extrusion-opacity", $("opacite").value / 100));
   $("aplat").onclick = () => {
     const aplat = plan.getPitch() > 5;
     plan.easeTo({ pitch: aplat ? 0 : INCLINAISON, bearing: aplat ? 0 : -20 });

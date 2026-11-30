@@ -45,6 +45,8 @@ Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes reste
 
 Le bouton « Relief » soulève le terrain et le teinte selon l'altitude. Les hauteurs y sont doublées : le centre est plat, les collines se voient en dézoomant vers le sud. Les tuiles d'altitude se téléchargent seulement quand le relief est activé.
 
+La Tour de l'Europe et la tour hertzienne du Belvédère sont ajoutées à part ([`web/tours.json`](web/tours.json)) : l'IGN donne 4 m à la première et ne place qu'un point pour la seconde.
+
 La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteurs viennent de l'IGN, car OpenStreetMap en renseigne très peu à Mulhouse.
 
 ## Ce que fait la carte
@@ -121,7 +123,7 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | Soléa, GTFS-RT via transport.data.gouv.fr | Retards | voir la source |
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte | © contributeurs OpenStreetMap, ODbL |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; les deux tours de la 3D | © contributeurs OpenStreetMap, ODbL |
 | [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) | Licence Ouverte 2.0 |
 | [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
 
