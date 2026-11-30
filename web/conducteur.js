@@ -133,7 +133,8 @@ function prendrePlace(cle) {
   if (conduite || !c || D.traces[c.p.t].droit) return;
   const ligne = D.lignes[c.p.l], trace = D.traces[c.p.t];
 
-  vehicules.forEach(v => { if (v.bulle.isOpen()) v.marqueur.togglePopup(); });
+  // Toutes les fiches se ferment : cachées mais ouvertes, elles prendraient le premier « retour ».
+  document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click());
   ouvrirPanneau(false);
   conduite = { c, ligne, trace, s: null, cap: null, vitesse: 1, horloge: Date.now() / 1000, avant: performance.now(),
                voisinsA: 0, texteA: 0,

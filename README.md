@@ -61,6 +61,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 - Prochains départs d'un arrêt, avec les retards et les courses annulées quand ils sont annoncés.
 - « Autour de moi » : les 5 stations les plus proches et leurs 3 prochains départs.
 - « Y aller » : ouvre le point dans l'application GPS (Android) ou dans Google Maps (ailleurs).
+- En portrait comme en paysage, le menu du téléphone se replie. Le bouton « retour » d'Android ferme d'abord le menu ou la fiche ouverte.
 - Installable sur téléphone ; elle démarre sans réseau sur les horaires déjà chargés.
 
 ## Lire la carte

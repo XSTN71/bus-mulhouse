@@ -50,7 +50,13 @@ plan.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top
 // L'écoute est posée ici, avant tout « await », pour ne pas rater l'évènement.
 const stylePret = new Promise(fin => plan.once("style.load", fin));
 
-const ouvrirFiche = (lonlat, html) => new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 8 }).setLngLat(lonlat).setHTML(html).addTo(plan);
+// « Retour » ferme la fiche ouverte.
+function suivreFiche(bulle) {
+  bulle.on("open", () => bulle.once("close", guetterFermeture(() => bulle.remove())));
+  return bulle;
+}
+const ouvrirFiche = (lonlat, html) =>
+  suivreFiche(new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 8 })).setLngLat(lonlat).setHTML(html).addTo(plan);
 
 // --- Lignes, arrêts, immeubles --------------------------------------------------
 function reseauVisible() {
@@ -272,7 +278,7 @@ function animer() {
       const element = document.createElement("div");
       element.style.width = `${largeurVehicule(ligne)}px`;
       element.innerHTML = contenuVehicule(ligne);
-      const bulle = new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 14 });
+      const bulle = suivreFiche(new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 14 }));
       v = { element, bulle, marqueur: new maplibregl.Marker({ element }).setLngLat(versGeo(pos.point)).setPopup(bulle).addTo(plan) };
       vehicules.set(c.cle, v);
     }

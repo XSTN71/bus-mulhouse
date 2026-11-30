@@ -48,19 +48,32 @@ aside h3.groupe { cursor: pointer; }
 
 /* Doigts : cibles plus grandes. */
 @media (pointer: coarse) {
-  button { min-height: 40px; }
+  button { min-height: 44px; }
   .puce { min-width: 48px; }
   .puces, .boutons { gap: var(--esp-m); }
   .couche { padding: var(--esp-m) 0; }
   .couche input { width: 20px; height: 20px; }
+  aside p > a { display: inline-block; padding: 12px 0; }
+  aside h3.groupe { margin: 0; padding: 12px 0; }
+  /* Zone tactile plus large que le dessin. Pas davantage : elle masquerait les arrêts voisins. */
+  .vehicule::after, .leaflet-marker-icon.poi::after { content: ""; position: absolute; inset: -7px -6px; }
+  .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+  .leaflet-container a.y-aller { padding: 11px 20px; }
+  .leaflet-container a.leaflet-popup-close-button { width: 44px; height: 44px; font-size: 22px; line-height: 44px; }
+  .leaflet-popup-content { margin-right: 44px; }
 }
 
-/* Téléphone : le panneau recouvre le bas de la carte. */
-@media (max-width: 700px) {
+/* Téléphone, en portrait ou en paysage : le panneau se replie sur le bas de la carte. */
+@media (max-width: 700px), (max-height: 500px) {
   header h1 { font-size: 1rem; }
   #heure { display: none; }
   #menu { display: inline-block; }
   aside { display: none; position: absolute; z-index: 1200; left: 0; right: 0; bottom: 0; width: auto; max-height: 62%; border-right: 0; border-top: 2px solid var(--primaire); box-shadow: 0 -4px 14px rgba(0,0,0,.3); padding-bottom: max(var(--esp-l), env(safe-area-inset-bottom)); }
   body.panneau-ouvert aside { display: block; }
   #fermer { display: block; position: sticky; top: 0; float: right; z-index: 1; }
+}
+
+/* En paysage, il s'ouvre sur le côté : en bas, il ne laisserait presque rien de la carte. */
+@media (max-height: 500px) {
+  aside { top: 0; right: auto; width: min(320px, 80%); max-height: none; border-top: 0; border-right: 2px solid var(--primaire); box-shadow: 4px 0 14px rgba(0,0,0,.3); }
 }

@@ -9,7 +9,9 @@
 
 const GROUPES = { tram: "Tram et tram-train", bus: "Bus urbains", periurbain: "Bus périurbains", scolaire: "Scolaires" };
 const TACTILE = matchMedia("(pointer: coarse)").matches;
-const ETROIT = matchMedia("(max-width: 700px)");
+// Écran où le panneau se replie : étroit, ou peu haut (téléphone en paysage).
+const ETROIT = matchMedia("(max-width: 700px), (max-height: 500px)");
+const BAS = matchMedia("(max-height: 500px)");   // peu haut : le panneau s'ouvre sur le côté
 const visibles = new Set();
 
 // Préférences propres à l'appareil ; la page fonctionne sans.
@@ -20,9 +22,22 @@ function garderPreference(cle, valeur) {
   try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch { /* stockage indisponible */ }
 }
 
+// Le bouton « retour » d'Android (Échap sur PC) ferme ce qui est ouvert au lieu de quitter l'application.
+// Rend la fonction à appeler quand la fermeture s'est faite autrement.
+function guetterFermeture(fermer) {
+  if (!window.CloseWatcher) return () => {};
+  const guetteur = new CloseWatcher();
+  guetteur.onclose = fermer;
+  return () => guetteur.destroy();
+}
+
+let finPanneau = null;
+
 function ouvrirPanneau(ouvert) {
   document.body.classList.toggle("panneau-ouvert", ouvert);
   $("menu").setAttribute("aria-expanded", ouvert);
+  if (ouvert && ETROIT.matches) finPanneau ??= guetterFermeture(() => ouvrirPanneau(false));
+  else { finPanneau?.(); finPanneau = null; }
 }
 
 // --- Autour de moi ------------------------------------------------------------
@@ -71,8 +86,8 @@ function autourDeMoi() {
     afficherProches();
     ouvrirPanneau(true);
     $("panneau").scrollTop = 0;
-    // Sur téléphone le panneau couvre le bas : on centre sur la partie visible.
-    carte.montrerPosition(ici, p.coords.accuracy, ETROIT.matches ? $("panneau").offsetHeight : 0);
+    // En portrait le panneau couvre le bas : on centre sur la partie visible.
+    carte.montrerPosition(ici, p.coords.accuracy, ETROIT.matches && !BAS.matches ? $("panneau").offsetHeight : 0);
   }, e => echec(e.code === 1 ? "Position refusée : autorisez la localisation pour ce site." : "Position introuvable."),
   { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
@@ -223,6 +238,7 @@ function brancherPanneau() {
   $("ici").onclick = autourDeMoi;
   $("menu").onclick = () => ouvrirPanneau(!document.body.classList.contains("panneau-ouvert"));
   $("fermer").onclick = () => ouvrirPanneau(false);
+  ETROIT.addEventListener("change", () => ouvrirPanneau(false));
   setInterval(() => { if (!document.hidden) afficherProches(); }, 30000);
   setInterval(actualiserFiches, 15000);
   document.addEventListener("visibilitychange", () => {

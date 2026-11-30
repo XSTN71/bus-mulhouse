@@ -25,6 +25,27 @@ def _xy(lat, lon):
     return lon * M_LON, lat * M_LAT
 
 
+def _luminance(couleur):
+    v = [int(couleur[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    v = [u / 12.92 if u <= 0.03928 else ((u + 0.055) / 1.055) ** 2.4 for u in v]
+    return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+
+
+def _contraste(a, b):
+    clair, sombre = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (clair + 0.05) / (sombre + 0.05)
+
+
+def _texte_lisible(fond, texte):
+    """Garde le texte de l'exploitant s'il se lit sur la couleur de ligne, sinon noir ou blanc."""
+    try:
+        if _contraste(fond, texte) >= 4.5:
+            return texte
+        return max(("000000", "FFFFFF"), key=lambda c: _contraste(fond, c))
+    except ValueError:  # couleur mal écrite dans le GTFS
+        return texte
+
+
 def _cumul(pts):
     cum = [0.0]
     for a, b in zip(pts, pts[1:]):
@@ -149,7 +170,7 @@ def preparer(chemin_zip):
                 couleur, texte = "5B6B7A", "FFFFFF"
             lignes.append({
                 "nom": nom, "long": r["route_long_name"].strip(), "couleur": "#" + couleur,
-                "texte": "#" + texte, "groupe": _groupe(nom, r["route_type"]),
+                "texte": "#" + _texte_lisible(couleur, texte), "groupe": _groupe(nom, r["route_type"]),
             })
 
         ids_arrets = []

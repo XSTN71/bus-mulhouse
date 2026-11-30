@@ -160,6 +160,7 @@ async function demarrer() {
 
   brancherPanneau();
   plan.on("click", () => { if (ETROIT.matches) ouvrirPanneau(false); });
+  plan.on("popupopen", e => e.popup.once("remove", guetterFermeture(() => plan.closePopup(e.popup))));
   ETROIT.addEventListener("change", () => plan.invalidateSize());
 
   const actualiser = async () => { await rafraichirRetards(); animer(); };
