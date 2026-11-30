@@ -38,6 +38,8 @@ aside h3.groupe { cursor: pointer; }
 .couche .poi { width: 22px; height: 18px; flex: none; }
 .poi div, div.poi { display: flex; align-items: center; justify-content: center; height: 100%; background: var(--surface); border: 2px solid var(--teinte); border-radius: 4px; color: var(--teinte); font: 700 11px var(--police); box-shadow: 0 1px 3px rgba(0,0,0,.35); }
 .poi.velocite div, div.poi.velocite { border-radius: 50%; }
+.poi.arbres { --teinte: var(--succes); }
+.couche .poi.arbres div { border-radius: 50%; width: 18px; margin: 0 auto; }
 .poi.parkings { --teinte: var(--primaire); }
 .poi.autopartage { --teinte: var(--accent); }
 .poi.recharge { --teinte: var(--alerte); }
@@ -54,7 +56,7 @@ aside h3.groupe { cursor: pointer; }
   .puces, .boutons { gap: var(--esp-m); }
   .couche { padding: var(--esp-m) 0; }
   .couche input { width: 20px; height: 20px; }
-  aside p > a { display: inline-block; padding: 12px 0; }
+  aside p > a:only-child { display: inline-block; padding: 12px 0; }   /* pas les liens pris dans un texte */
   aside h3.groupe { margin: 0; padding: 12px 0; }
   /* Zone tactile plus large que le dessin. Pas davantage : elle masquerait les arrêts voisins. */
   .vehicule::after, .leaflet-marker-icon.poi::after { content: ""; position: absolute; inset: -7px -6px; }

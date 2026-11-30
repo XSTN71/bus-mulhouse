@@ -189,7 +189,69 @@ function imageRepere(classe, symbole) {
   return nom;
 }
 
+// --- Arbres : une forme par port, en disques empilés -----------------------------
+// Pour chaque forme (ordre de outils/creer_arbres.py) : [de, à, largeur], en parts de la hauteur et de la couronne.
+const PORTS = [
+  [[.3, .45, .7], [.45, .75, 1], [.75, .9, .8], [.9, 1, .45]],                           // boule
+  [[.35, .5, .85], [.5, .8, 1], [.8, 1, .7]],                                            // étalé
+  [[.15, .35, 1], [.35, .55, .78], [.55, .75, .55], [.75, .9, .35], [.9, 1, .15]],       // conique
+  [[.15, .3, .7], [.3, .75, 1], [.75, .9, .7], [.9, 1, .35]],                            // colonne
+  [[.2, .45, 1], [.45, .7, .95], [.7, .9, .75], [.9, 1, .4]],                            // pleureur
+  [[.35, .55, .8], [.55, .8, 1], [.8, 1, .55]]                                           // petit à fleurs
+];
+const VERTS = ["#5E8F45", "#4F7F38", "#2F5D3C", "#47754A", "#8DAF58", "#85A95F"];
+const ARBRES_MAXI = 1500, ARBRES_RAYON = 500;   // les plus proches du centre de la vue, en mètres
+
+function volumesArbre(p) {
+  const parLon = 111320 * Math.cos(p.lat * Math.PI / 180);
+  const rond = (rayon, cotes) => {
+    const bord = Array.from({ length: cotes + 1 }, (_, i) => {
+      const a = 2 * Math.PI * (i % cotes) / cotes;
+      return [p.lon + rayon * Math.cos(a) / parLon, p.lat + rayon * Math.sin(a) / 111130];
+    });
+    return { type: "Polygon", coordinates: [bord] };
+  };
+  const volume = (rayon, cotes, b, h, c) => ({ type: "Feature", properties: { b, h, c }, geometry: rond(rayon, cotes) });
+  const port = PORTS[p.forme] ?? PORTS[0];
+  return [volume(Math.min(.45, Math.max(.15, p.d / 24)), 4, 0, port[0][0] * p.h, "#6B5442"),
+    ...port.map(([de, a, largeur]) => volume(p.d / 2 * largeur, 8, de * p.h, a * p.h, VERTS[p.forme] ?? VERTS[0]))];
+}
+
+function groupeArbres() {
+  const id = "arbres";
+  plan.addSource(id, { type: "geojson", data: collection([]), tolerance: 0 });
+  // Dessinés avant les immeubles : on les voit à travers, comme les lignes.
+  plan.addLayer({
+    id, type: "fill-extrusion", source: id, layout: { visibility: "none" },
+    paint: { "fill-extrusion-color": ["get", "c"], "fill-extrusion-base": ["get", "b"], "fill-extrusion-height": ["get", "h"] }
+  }, "immeubles");
+  let points = [], montres = false;
+  const tracer = () => {
+    if (!montres) return;
+    const { lat, lng } = plan.getCenter(), parLon = 111320 * Math.cos(lat * Math.PI / 180);
+    const proches = [];
+    for (const p of points) {
+      const x = (p.lon - lng) * parLon, y = (p.lat - lat) * 111130, d2 = x * x + y * y;
+      if (d2 < ARBRES_RAYON * ARBRES_RAYON) proches.push([d2, p]);
+    }
+    proches.sort((a, b) => a[0] - b[0]);
+    plan.getSource(id).setData(collection(proches.slice(0, ARBRES_MAXI).flatMap(([, p]) => volumesArbre(p))));
+  };
+  plan.on("moveend", tracer);
+  return {
+    afficher(oui) {
+      const voir = oui && !conduite;
+      if (voir === montres) return;
+      montres = voir;
+      plan.setLayoutProperty(id, "visibility", voir ? "visible" : "none");
+      tracer();
+    },
+    remplir(nouveaux) { points = nouveaux; tracer(); }
+  };
+}
+
 function creerGroupe(nom) {
+  if (nom === "arbres") return groupeArbres();
   const id = `service-${nom}`;
   plan.addSource(id, { type: "geojson", data: collection([]) });
   const couche = nom === "arceaux"

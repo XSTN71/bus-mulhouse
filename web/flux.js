@@ -129,8 +129,19 @@ async function lireVelocite() {
   return { maj: statut.last_updated, points };
 }
 
+// Arbres : fichier préparé par outils/creer_arbres.py, cinq nombres par arbre.
+async function lireArbres() {
+  const { origine: [lat0, lon0], arbres: a } = await lireJson("arbres.json");
+  const points = [];
+  for (let i = 0; i < a.length; i += 5) {
+    points.push({ lat: lat0 + a[i] / 1e6, lon: lon0 + a[i + 1] / 1e6, h: a[i + 2], d: a[i + 3] / 10, forme: a[i + 4] });
+  }
+  return { maj: 0, points };
+}
+
 async function lireCouche(nom) {
   if (nom === "velocite") return lireVelocite();
+  if (nom === "arbres") return lireArbres();
   const [jeu, convertir] = JEUX[nom];
   // La Licence Ouverte demande la date de mise à jour ; sans elle, les points s'affichent quand même.
   const [fiches, date] = await Promise.all([

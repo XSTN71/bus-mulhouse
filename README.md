@@ -1,6 +1,6 @@
 # Bus Mulhouse
 
-Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique et arceaux à vélo**.
+Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, arceaux à vélo et arbres des rues**.
 
 **➜ [Ouvrir la carte](https://xstn71.github.io/bus-mulhouse/)**
 
@@ -17,6 +17,7 @@ Chaque service s'affiche d'une case à cocher dans le menu, et le choix est mém
 | **Autopartage** | Emplacement, places réservées | Ville de Mulhouse |
 | **Recharge électrique** | Adresse, points de charge, puissance | Bornes Izivia de m2A |
 | **Arceaux à vélo** (à partir du zoom 15) | Nombre et type | Ville de Mulhouse |
+| **Arbres** (à partir du zoom 16) | Pas de fiche : un cercle à la largeur de la couronne, un volume en 3D | Arbres d'alignement de la Ville de Mulhouse |
 
 Chaque fiche a son bouton **Y aller**. Sur la carte, le repère VéloCité affiche le nombre de vélos : vert, orange à 2 ou moins, rouge à zéro.
 
@@ -46,6 +47,10 @@ Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes reste
 Le bouton « Relief » soulève le terrain et le teinte selon l'altitude. Les hauteurs y sont doublées : le centre est plat, les collines se voient en dézoomant vers le sud. Les tuiles d'altitude se téléchargent seulement quand le relief est activé.
 
 La Tour de l'Europe et la tour hertzienne du Belvédère sont ajoutées à part ([`web/tours.json`](web/tours.json)) : l'IGN donne 4 m à la première et ne place qu'un point pour la seconde. La tour hertzienne est esquissée en treillis par [`outils/creer_pylone.py`](outils/creer_pylone.py), d'après des photos et la vue aérienne de l'IGN : les cotes sont à quelques mètres près et les barres inclinées sont faites de marches. Elle reste opaque quel que soit le curseur.
+
+### Arbres
+
+La Ville publie la position et l'essence de ses arbres d'alignement, pas leurs dimensions. [`outils/creer_arbres.py`](outils/creer_arbres.py) mesure la hauteur et la couronne de chacun sur le LiDAR HD de l'IGN (vol de février 2022, en hiver) et écrit `web/arbres.json`. Ces mesures sont automatiques et approximatives. Un arbre planté depuis le vol, ou sans végétation mesurée, reçoit une petite taille par défaut. En 3D, six formes sont attribuées selon l'essence : boule, étalé, conique, colonne, pleureur et petit arbre à fleurs. Les arbres privés et la plupart des arbres des parcs n'y figurent pas.
 
 La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteurs viennent de l'IGN, car OpenStreetMap en renseigne très peu à Mulhouse.
 
@@ -133,9 +138,11 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [Soléa, GTFS-RT](https://www.data.gouv.fr/datasets/fr-200052264-t0014-0000-1) via transport.data.gouv.fr | Retards | Licence Ouverte 2.0 |
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
+| [Ville de Mulhouse, arbres d'alignement](https://data.mulhouse-alsace.fr/explore/dataset/68224_arbres_alignement/) | Position et essence des arbres | Licence Ouverte 2.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; la Tour de l'Europe en 3D | © contributeurs OpenStreetMap, ODbL |
 | [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) ; sol et rails de la place du conducteur | Licence Ouverte 2.0 |
 | [IGN, BD ORTHO](https://www.data.gouv.fr/datasets/bd-ortho-r) | Forme au sol de la tour hertzienne (3D) | Licence Ouverte 2.0 |
+| [IGN, LiDAR HD](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_NUAGES-DE-POINTS-LIDAR-HD) | Hauteur et couronne des arbres | Licence Ouverte 2.0 |
 | [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
 
 Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.1 en 3D.

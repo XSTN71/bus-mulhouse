@@ -106,6 +106,31 @@ function marqueur(nom, p, maj) {
     .bindPopup(fiche(p, nom === "velocite" ? maj : 0), { maxWidth: tailleFiche() });
 }
 
+// Des milliers d'arbres : seuls ceux de la vue sont dessinés, chacun à la taille de sa couronne.
+function groupeArbres() {
+  plan.createPane("arbres").style.zIndex = 350;   // sous les lignes et les arrêts
+  const dessin = L.canvas({ pane: "arbres" }), groupe = L.layerGroup();
+  let points = [];
+  const tracer = () => {
+    if (!plan.hasLayer(groupe)) return;
+    const vue = plan.getBounds().pad(.2);
+    const teinte = getComputedStyle(document.documentElement).getPropertyValue("--succes").trim();
+    groupe.clearLayers();
+    for (const p of points) {
+      if (!vue.contains([p.lat, p.lon])) continue;
+      L.circle([p.lat, p.lon], { radius: p.d / 2, renderer: dessin, color: teinte, weight: 1.5, fillOpacity: .2, interactive: false })
+        .addTo(groupe);
+    }
+  };
+  plan.on("moveend", tracer);
+  groupe.afficher = oui => {
+    if (!oui) groupe.remove();
+    else if (!plan.hasLayer(groupe)) { groupe.addTo(plan); tracer(); }
+  };
+  groupe.remplir = nouveaux => { points = nouveaux; tracer(); };
+  return groupe;
+}
+
 // --- Ce que le panneau attend de la carte --------------------------------------------
 const carte = {
   zoom: () => plan.getZoom(),
@@ -116,6 +141,7 @@ const carte = {
   },
 
   creerGroupe(nom) {
+    if (nom === "arbres") return groupeArbres();
     const groupe = L.layerGroup();
     groupe.afficher = oui => oui ? groupe.addTo(plan) : groupe.remove();
     groupe.remplir = (points, maj) => {
