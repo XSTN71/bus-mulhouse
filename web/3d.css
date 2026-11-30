@@ -21,3 +21,16 @@
 .maplibregl-popup { z-index: 3; }
 .maplibregl-popup-content { font: 14px/1.5 var(--police); color: var(--texte); background: var(--surface); }
 .maplibregl-popup-content a.y-aller { display: inline-block; margin-top: var(--esp-m); padding: 6px 14px; border-radius: var(--rayon); background: var(--primaire); color: var(--sur-primaire); font-weight: 600; text-decoration: none; }
+
+/* « Place du conducteur » : la carte prend tout l'écran, seuls restent le tableau de bord et les mentions. */
+body.conduite > header, body.conduite #panneau, body.conduite #reglages, body.conduite .maplibregl-popup,
+body.conduite .maplibregl-ctrl-top-right, body.conduite .maplibregl-marker:not(.panneau-arret) { display: none; }
+#tableau[hidden] { display: none; }
+#tableau-haut { position: absolute; z-index: 4; left: var(--esp-m); right: var(--esp-m); top: calc(var(--esp-m) + env(safe-area-inset-top)); max-width: 480px; margin: 0 auto; padding: var(--esp-m) var(--esp-l); border-radius: var(--rayon); background: var(--entete); color: var(--sur-entete); opacity: .94; }
+#tableau-haut .succes, #tableau-haut .alerte { color: inherit; }
+#tableau-etat { font-size: .85rem; }
+#tableau-bas { position: absolute; z-index: 4; left: 0; right: 0; bottom: calc(52px + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: var(--esp-l); }
+#tableau-bas button { padding-top: 10px; padding-bottom: 10px; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+.panneau-arret { padding: 3px 10px; border-radius: var(--rayon); background: var(--surface); color: var(--texte); border: 2px solid var(--texte); font: 700 13px var(--police); white-space: nowrap; }
+.panneau-arret[hidden] { display: none; }
+button.conduire { margin-top: var(--esp-m); margin-right: var(--esp-m); }

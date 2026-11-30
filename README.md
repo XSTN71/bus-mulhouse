@@ -49,6 +49,12 @@ La Tour de l'Europe et la tour hertzienne du Belvédère sont ajoutées à part 
 
 La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteurs viennent de l'IGN, car OpenStreetMap en renseigne très peu à Mulhouse.
 
+### Place du conducteur
+
+En 3D, toucher un bus ou un tram, puis « Place du conducteur » : la caméra suit son trajet à hauteur de conducteur. « Trajet entier ×8 » rejoue la course depuis son départ. « Descendre », ou le bouton retour du téléphone, revient à la carte.
+
+Ce n'est pas une caméra embarquée : la position reste estimée d'après l'horaire. Le décor est dessiné avec les données de l'IGN, sans arbres en volume, sans feux et sans façades. Le trajet peut s'écarter de quelques mètres de la rue ou des rails dessinés. Le bouton n'apparaît pas pour les rares parcours dont le tracé réel manque.
+
 ## Ce que fait la carte
 
 - Lignes, arrêts et véhicules, avec le choix des lignes affichées.
@@ -100,6 +106,7 @@ Le site est entièrement statique, sans serveur applicatif.
 | `web/panneau.js` | Menu : lignes, services, « Autour de moi » |
 | `web/app.js` | Carte 2D (Leaflet) |
 | `web/3d.js` | Vue 3D (MapLibre) |
+| `web/conducteur.js` | Vue 3D : « Place du conducteur » |
 | `web/flux.js` | Lecture du GTFS-RT, de VéloCité et de l'open data |
 | `web/sw.js` | Cache pour le démarrage hors ligne |
 
@@ -124,7 +131,7 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; les deux tours de la 3D | © contributeurs OpenStreetMap, ODbL |
-| [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) | Licence Ouverte 2.0 |
+| [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) ; sol et rails de la place du conducteur | Licence Ouverte 2.0 |
 | [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
 
 Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.0 en 3D.

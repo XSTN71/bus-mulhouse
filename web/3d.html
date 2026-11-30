@@ -48,6 +48,17 @@
   </aside>
   <div id="zone3d">
     <div id="plan3d"></div>
+    <div id="tableau" hidden>
+      <div id="tableau-haut">
+        <div id="tableau-ligne"></div>
+        <div id="tableau-arret"></div>
+        <div id="tableau-etat"></div>
+      </div>
+      <div id="tableau-bas">
+        <button id="descendre" class="btn-accent">Descendre</button>
+        <button id="accelere"></button>
+      </div>
+    </div>
     <div id="reglages">
       <label>Immeubles <input id="opacite" type="range" min="0" max="100" value="55"></label>
       <button id="aplat" aria-pressed="false">Vue à plat</button>
@@ -62,6 +73,7 @@
 <script src="flux.js"></script>
 <script src="horaires.js"></script>
 <script src="panneau.js"></script>
+<script src="conducteur.js"></script>
 <script src="3d.js"></script>
 </body>
 </html>

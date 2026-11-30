@@ -84,16 +84,21 @@ function pointSurTrace(trace, s) {
   return [pts[bas][0] + u * (pts[haut][0] - pts[bas][0]), pts[bas][1] + u * (pts[haut][1] - pts[bas][1])];
 }
 
-function position(c, h, t) {
+// Distance parcourue le long du tracé à l'instant t, et rang du prochain arrêt.
+function avancement(c, h, t) {
   const n = c.p.a.length;
   if (t < h.arr[0] || t > h.arr[n - 1]) return null;
   let i = 0;
   while (i < n - 1 && h.arr[i + 1] <= t) i++;
-  const trace = D.traces[c.p.t];
-  if (i === n - 1 || t <= h.dep[i]) return { point: pointSurTrace(trace, c.p.d[i]), suivant: i };
+  if (i === n - 1 || t <= h.dep[i]) return { s: c.p.d[i], suivant: i };
   const duree = h.arr[i + 1] - h.dep[i];
   const u = duree > 0 ? (t - h.dep[i]) / duree : 1;
-  return { point: pointSurTrace(trace, c.p.d[i] + u * (c.p.d[i + 1] - c.p.d[i])), suivant: i + 1 };
+  return { s: c.p.d[i] + u * (c.p.d[i + 1] - c.p.d[i]), suivant: i + 1 };
+}
+
+function position(c, h, t) {
+  const a = avancement(c, h, t);
+  return a && { point: pointSurTrace(D.traces[c.p.t], a.s), suivant: a.suivant };
 }
 
 function texteRetard(sec) {

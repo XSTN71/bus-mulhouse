@@ -180,7 +180,7 @@ function creerGroupe(nom) {
 
   const groupe = {
     points: [], maj: 0,
-    afficher: oui => plan.setLayoutProperty(id, "visibility", oui ? "visible" : "none"),
+    afficher: oui => plan.setLayoutProperty(id, "visibility", oui && !conduite ? "visible" : "none"),
     remplir(points, maj) {
       groupe.points = points;
       groupe.maj = nom === "velocite" ? maj : 0;
@@ -196,7 +196,7 @@ function creerGroupe(nom) {
 
 // Un toucher : le service s'il y en a un sous le doigt, sinon l'arrêt.
 function toucher(e) {
-  if (e.originalEvent.target !== plan.getCanvas()) return;   // repère de véhicule : il a sa propre fiche
+  if (conduite || e.originalEvent.target !== plan.getCanvas()) return;   // repère de véhicule : il a sa propre fiche
   const marge = TACTILE ? 10 : 3, { x, y } = e.point;
   const trouve = plan.queryRenderedFeatures([[x - marge, y - marge], [x + marge, y + marge]], { layers: [...services.keys(), "arrets"] })[0];
   if (!trouve) {
@@ -280,7 +280,9 @@ function animer() {
     classeVehicule(ligne, true).trim().split(" ").forEach(nom => v.element.classList.add(nom));
     v.element.classList.toggle("theorique", !h.direct);
     v.marqueur.setLngLat(versGeo(pos.point));
-    v.bulle.setHTML(ficheVehicule(ligne, c, h, pos));
+    // Récrire seulement si le texte change : sinon le bouton disparaît sous le doigt.
+    const fiche = ficheVehicule(ligne, c, h, pos) + boutonConduire(c);
+    if (v.fiche !== fiche) v.bulle.setHTML(v.fiche = fiche);
   }
 
   for (const [cle, v] of vehicules) {
