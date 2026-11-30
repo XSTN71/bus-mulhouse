@@ -77,6 +77,15 @@ function autourDeMoi() {
   { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
 
+// Fiches d'arrêt ouvertes : les départs passés s'en vont, les retards se mettent à jour.
+function actualiserFiches() {
+  if (document.hidden) return;
+  for (const zone of document.querySelectorAll("[data-arret]")) {
+    const liste = departs(+zone.dataset.arret, 8);
+    if (zone.liste !== liste) zone.innerHTML = zone.liste = liste;
+  }
+}
+
 // --- Couches « autour du réseau » -------------------------------------------
 const COUCHES = {
   velocite:    { titre: "VéloCité (en direct)", symbole: "12", periode: 60 },
@@ -215,9 +224,11 @@ function brancherPanneau() {
   $("menu").onclick = () => ouvrirPanneau(!document.body.classList.contains("panneau-ouvert"));
   $("fermer").onclick = () => ouvrirPanneau(false);
   setInterval(() => { if (!document.hidden) afficherProches(); }, 30000);
+  setInterval(actualiserFiches, 15000);
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) return;
     afficherProches();
+    actualiserFiches();
     for (const [nom, c] of Object.entries(COUCHES)) if (c.periode && c.case.checked) chargerCouche(nom);
   });
 }

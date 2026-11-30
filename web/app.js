@@ -2,6 +2,11 @@
 // Carte 2D (Leaflet). Le calcul est dans horaires.js, le panneau dans panneau.js.
 const vehicules = new Map();
 
+if (!window.L) {
+  panne("La carte n'a pas pu se charger. Vérifiez le réseau.");
+  throw new Error("Leaflet absent");
+}
+
 const plan = L.map("plan", {
   preferCanvas: true,
   renderer: L.canvas({ tolerance: TACTILE ? 10 : 2 })   // arrêts plus faciles à toucher
@@ -165,4 +170,4 @@ async function demarrer() {
 }
 
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
-demarrer().catch(e => { $("compte").textContent = "Erreur : " + e.message; });
+demarrer().catch(e => { console.error(e); panne("La carte n'a pas pu démarrer. Vérifiez le réseau."); });

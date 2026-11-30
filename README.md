@@ -58,7 +58,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 ## Ce que fait la carte
 
 - Lignes, arrêts et véhicules, avec le choix des lignes affichées.
-- Prochains départs d'un arrêt, avec les retards quand ils sont annoncés.
+- Prochains départs d'un arrêt, avec les retards et les courses annulées quand ils sont annoncés.
 - « Autour de moi » : les 5 stations les plus proches et leurs 3 prochains départs.
 - « Y aller » : ouvre le point dans l'application GPS (Android) ou dans Google Maps (ailleurs).
 - Installable sur téléphone ; elle démarre sans réseau sur les horaires déjà chargés.
@@ -134,4 +134,4 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) ; sol et rails de la place du conducteur | Licence Ouverte 2.0 |
 | [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
 
-Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.0 en 3D.
+Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.1 en 3D.

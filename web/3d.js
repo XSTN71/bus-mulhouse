@@ -4,7 +4,7 @@
 
 // Hors ligne, la bibliothèque 3D (non mise en cache) peut manquer.
 if (!window.maplibregl) {
-  $("compte").textContent = "La vue 3D a besoin du réseau.";
+  panne("La vue 3D a besoin du réseau.");
   throw new Error("MapLibre absent");
 }
 
@@ -294,18 +294,6 @@ function animer() {
   $("etat").textContent = resume.etat;
 }
 
-// Images par seconde pendant le dernier mouvement : pour juger sur pièce si le téléphone suit.
-function mesurerFluidite() {
-  let debut = 0, images = 0;
-  plan.on("movestart", () => { debut = performance.now(); images = 0; });
-  plan.on("render", () => { if (debut) images++; });
-  plan.on("moveend", () => {
-    const duree = (performance.now() - debut) / 1000;
-    if (debut && duree > .4) $("mesure").textContent = `${Math.round(images / duree)} images/s`;
-    debut = 0;
-  });
-}
-
 // --- Démarrage -----------------------------------------------------------------
 async function demarrer() {
   D = await (await fetch("data/donnees.json")).json();
@@ -318,7 +306,6 @@ async function demarrer() {
   construireCouches();
   appliquerSelection();
   brancherPanneau();
-  mesurerFluidite();
 
   plan.on("zoomend", afficherCouches);
   plan.on("click", toucher);
@@ -346,4 +333,4 @@ async function demarrer() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) actualiser(); });
 }
 
-demarrer().catch(e => { $("compte").textContent = "Erreur : " + e.message; });
+demarrer().catch(e => { console.error(e); panne("La vue 3D n'a pas pu démarrer. Vérifiez le réseau."); });

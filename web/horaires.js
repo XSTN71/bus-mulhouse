@@ -9,6 +9,15 @@ const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digi
 let D, retards = { ts: 0, courses: {} };
 let actives = [], jourActif = "";
 
+// Panne au démarrage : dire quoi, et proposer de recommencer.
+function panne(texte) {
+  $("compte").textContent = `${texte} `;
+  const bouton = document.createElement("button");
+  bouton.textContent = "Réessayer";
+  bouton.onclick = () => location.reload();
+  $("compte").append(bouton);
+}
+
 // --- Calendrier --------------------------------------------------------------
 const aaaammjj = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
 
@@ -137,13 +146,24 @@ function departs(arret, nombre) {
     const i = c.p.a.findIndex(a => quais.has(a));
     if (i < 0 || i === c.p.a.length - 1) continue;   // terminus : pas de départ
     const h = horaires(c);
-    if (h.annule || h.saute[i] || h.dep[i] < t) continue;
-    passages.push({ quand: h.dep[i], c, h, i });
+    if (h.dep[i] < t) continue;
+    // Un départ supprimé reste dans la liste : sinon le voyageur l'attend sans savoir.
+    passages.push({ quand: h.dep[i], c, h, i, motif: h.annule ? "annulé" : h.saute[i] ? "non desservi" : "" });
   }
   passages.sort((a, b) => a.quand - b.quand);
-  const lignes = passages.slice(0, nombre).map(x =>
-    `<div class="passage">${hhmm(x.quand)} ${badge(D.lignes[x.c.p.l])} ${esc(x.c.p.dir)} ` +
-    (x.h.direct ? texteRetard(x.h.retard[x.i]) : '<span class="discret">théorique</span>') + "</div>");
+  const lignes = [];
+  let assures = 0;   // « nombre » compte les départs assurés : les supprimés s'ajoutent
+  for (const x of passages) {
+    if (assures === nombre || lignes.length === 2 * nombre) break;
+    const quoi = `${hhmm(x.quand)} ${badge(D.lignes[x.c.p.l])} ${esc(x.c.p.dir)}`;
+    if (x.motif) {
+      lignes.push(`<div class="passage supprime"><s>${quoi}</s> <span class="erreur">${x.motif}</span></div>`);
+    } else {
+      assures++;
+      lignes.push(`<div class="passage">${quoi} ` +
+        (x.h.direct ? texteRetard(x.h.retard[x.i]) : '<span class="discret">théorique</span>') + "</div>");
+    }
+  }
   return lignes.join("") || "<div>Aucun départ dans les 4 h.</div>";
 }
 
@@ -158,7 +178,8 @@ function itineraire(lat, lon, nom) {
 
 const ficheArret = a => {
   const [lat, lon, nom] = D.arrets[a];
-  return `<b>${esc(nom)}</b>${departs(a, 8)}${itineraire(lat, lon, `Arrêt ${nom}`)}`;
+  // La liste est à part : elle se rafraîchit sans toucher au bouton « Y aller ».
+  return `<b>${esc(nom)}</b><div data-arret="${a}">${departs(a, 8)}</div>${itineraire(lat, lon, `Arrêt ${nom}`)}`;
 };
 
 // --- Véhicules ------------------------------------------------------------------
