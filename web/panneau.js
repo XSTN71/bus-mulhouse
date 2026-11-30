@@ -113,6 +113,7 @@ const COUCHES = {
 // Classe de couleur et texte du repère d'un point de service.
 function apparence(nom, p) {
   if (nom !== "velocite") return { classe: nom, symbole: p.symbole };
+  if (p.perime) return { classe: nom + " perime", symbole: "?" };
   return { classe: nom + (p.velos === 0 ? " vide" : p.velos <= 2 ? " peu" : ""), symbole: String(p.velos) };
 }
 
@@ -129,6 +130,9 @@ function afficherCouche(c) {
 
 const afficherCouches = () => Object.values(COUCHES).forEach(afficherCouche);
 
+// Station dont on ne connaît plus le nombre de vélos : elle reste sur la carte, sans chiffre.
+const sansChiffres = p => ({ ...p, perime: true, details: ["Nombre de vélos inconnu : le service ne répond pas."] });
+
 async function chargerCouche(nom) {
   const c = COUCHES[nom];
   let r;
@@ -136,9 +140,13 @@ async function chargerCouche(nom) {
     r = await lireCouche(nom);
   } catch {
     c.etat.textContent = "indisponible (pas de réseau ?)";
+    // Des vélos comptés il y a plus de 3 min induiraient en erreur.
+    if (c.periode && c.chargee && Date.now() - c.lu > 180000) c.groupe.remplir(c.points.map(sansChiffres), 0);
     return;
   }
   c.etat.textContent = "";
+  c.points = r.points;
+  c.lu = Date.now();
   c.groupe.remplir(r.points, r.maj);
   c.chargee = true;
 }

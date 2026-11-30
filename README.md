@@ -20,7 +20,7 @@ Chaque service s'affiche d'une case à cocher dans le menu, et le choix est mém
 
 Chaque fiche a son bouton **Y aller**. Sur la carte, le repère VéloCité affiche le nombre de vélos : vert, orange à 2 ou moins, rouge à zéro.
 
-Seul VéloCité est en temps réel. Pour les parkings, il s'agit de la capacité, **pas des places libres**.
+Seul VéloCité est en temps réel. Si le service ne répond plus depuis 3 minutes, les stations restent affichées avec « ? » à la place du nombre. Pour les parkings, il s'agit de la capacité, **pas des places libres**.
 
 <p>
   <img src="docs/services.png" width="300" alt="Menu avec les cinq services cochés, et leurs repères sur la carte">
@@ -82,7 +82,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 ## Limites
 
-- L'appareil doit être réglé sur le fuseau horaire de Mulhouse (Europe/Paris).
+- Les heures affichées sont celles de Mulhouse, même sur un appareil réglé sur un autre fuseau.
 - Hors ligne : pas de temps réel, de VéloCité ni de vue 3D, et le fond de carte peut manquer.
 - Les horaires sont reconstruits chaque nuit. La date de récupération et la période de validité figurent en bas du menu.
 
@@ -95,6 +95,8 @@ La page interroge directement des services tiers, qui voient donc l'adresse IP d
 ## Fonctionnement
 
 Le site est entièrement statique, sans serveur applicatif.
+
+Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`integrity`). Une politique de sécurité en tête de `index.html` et `3d.html` liste les origines autorisées : un nouveau service ou une nouvelle version doit y figurer.
 
 1. [`construire.py`](construire.py) télécharge le GTFS et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier.
 2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT (toutes les 30 s) et VéloCité (toutes les 60 s).

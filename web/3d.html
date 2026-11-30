@@ -2,11 +2,19 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<!-- Origines autorisées. Un service ou une bibliothèque ajouté doit l'être aussi ici. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self';
+  script-src 'self' https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/;
+  style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/;
+  img-src 'self' data: blob: https://tile.openstreetmap.org https://tiles.mapterhorn.com;
+  connect-src 'self' https://tile.openstreetmap.org https://data.geopf.fr https://tiles.mapterhorn.com https://proxy.transport.data.gouv.fr https://data.mulhouse-alsace.fr https://gbfs.nextbike.net;
+  worker-src blob:; child-src blob:;
+  object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bus Mulhouse 3D</title>
 <meta name="theme-color" content="#173F61">
 <link rel="icon" href="icones/icone-192.png">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha256-qx5w1Z7EBGW65+cDDaLzzPKBM/1QLmK9WY7vut/XpzI=" crossorigin="anonymous">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="3d.css">
@@ -68,7 +76,7 @@
   </div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha256-qcniqjbU1bY7Ex8nwScvGiiIPu7MDt3R4Nv65AM7x8k=" crossorigin="anonymous"></script>
 <script src="flux.js"></script>
 <script src="horaires.js"></script>
 <script src="panneau.js"></script>

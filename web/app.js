@@ -58,7 +58,7 @@ function animer() {
     if (!vus.has(cle)) { coucheVehicules.removeLayer(v.marqueur); vehicules.delete(cle); }
   }
 
-  $("heure").textContent = maintenant.toLocaleTimeString("fr-FR");
+  $("heure").textContent = maintenant.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" });
   const resume = etatReseau(vus.size, direct, annulees, t);
   $("compte").textContent = resume.compte;
   $("etat").textContent = resume.etat;

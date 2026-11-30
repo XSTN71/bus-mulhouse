@@ -152,7 +152,7 @@ function imageRepere(classe, symbole) {
   if (plan.hasImage(nom)) return nom;
   const [service, etat] = classe.split(" ");
   const teinte = variable({ parkings: "--primaire", autopartage: "--accent", recharge: "--alerte",
-                            velocite: etat === "vide" ? "--erreur" : etat === "peu" ? "--alerte" : "--succes" }[service]);
+                            velocite: { vide: "--erreur", peu: "--alerte", perime: "--texte-discret" }[etat] ?? "--succes" }[service]);
   const toile = document.createElement("canvas");
   toile.width = 48;
   toile.height = 44;

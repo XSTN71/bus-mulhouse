@@ -67,7 +67,8 @@ function lireRetards(octets) {
 
 // --- Couches « autour du réseau » --------------------------------------------
 async function lireJson(url) {
-  const r = await fetch(url);
+  // Un service muet doit finir en erreur, pas rester en attente.
+  const r = await fetch(url, { signal: AbortSignal.timeout?.(30000) });   // « ?. » : anciens iPhone
   if (!r.ok) throw new Error(`erreur ${r.status}`);
   return r.json();
 }

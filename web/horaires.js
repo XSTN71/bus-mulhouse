@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const badge = l => `<span class="badge" style="background:${esc(l.couleur)};color:${esc(l.texte)}">${esc(l.nom)}</span>`;
-const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
 
 let D, retards = { ts: 0, courses: {} };
 let actives = [], jourActif = "";
@@ -19,24 +19,35 @@ function panne(texte) {
 }
 
 // --- Calendrier --------------------------------------------------------------
-const aaaammjj = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+// Dates et heures se lisent à Mulhouse, quel que soit le fuseau réglé sur l'appareil.
+const horlogeMulhouse = new Intl.DateTimeFormat("en-US",
+  { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" });
+const aMulhouse = instant => Object.fromEntries(horlogeMulhouse.formatToParts(instant).map(p => [p.type, p.value]));
+const aaaammjj = instant => { const p = aMulhouse(instant); return p.year + p.month + p.day; };
 
-function enService(s, d) {
-  const jour = aaaammjj(d);
+// Midi à Mulhouse, « decalage » jours après celui de l'instant donné.
+function midiMulhouse(instant, decalage) {
+  const p = aMulhouse(instant);
+  const midiUtc = Date.UTC(+p.year, p.month - 1, +p.day + decalage, 12);
+  return new Date(midiUtc - (aMulhouse(midiUtc).hour - 12) * 3600e3);
+}
+
+// « midi » tombe vers 10 ou 11 h UTC : son jour de semaine UTC est celui de Mulhouse.
+function enService(s, midi) {
+  const jour = aaaammjj(midi);
   if (s.moins.includes(jour)) return false;
   if (s.plus.includes(jour)) return true;
-  return jour >= s.d && jour <= s.f && s.j[(d.getDay() + 6) % 7] === "1";
+  return jour >= s.d && jour <= s.f && s.j[(midi.getUTCDay() + 6) % 7] === "1";
 }
 
 // Courses de la veille (passages après minuit) et du jour.
-// L'appareil doit être réglé sur le fuseau de Mulhouse.
 function chargerJour(maintenant) {
   const cle = aaaammjj(maintenant);
   if (cle === jourActif) return;
   jourActif = cle;
   actives = [];
   for (const decalage of [-1, 0]) {
-    const midi = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + decalage, 12);
+    const midi = midiMulhouse(maintenant, decalage);
     const base = midi.getTime() / 1000 - 12 * 3600;   // référence horaire GTFS
     const ok = D.services.map(s => enService(s, midi));
     for (const [id, p, f, depart, s] of D.courses) {

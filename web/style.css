@@ -45,6 +45,7 @@ aside h3.groupe { cursor: pointer; }
 .poi.velocite { --teinte: var(--succes); }
 .poi.velocite.peu { --teinte: var(--alerte); }
 .poi.velocite.vide { --teinte: var(--erreur); }
+.poi.velocite.perime { --teinte: var(--texte-discret); }
 
 /* Doigts : cibles plus grandes. */
 @media (pointer: coarse) {
