@@ -2,7 +2,7 @@
 
 Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique et arceaux à vélo**.
 
-**➜ [Ouvrir la carte](https://ixxs71.github.io/bus-mulhouse/)**
+**➜ [Ouvrir la carte](https://xstn71.github.io/bus-mulhouse/)**
 
 Application **non officielle**, sans lien avec Soléa ni avec Mulhouse Alsace Agglomération.
 
@@ -35,7 +35,7 @@ Seul VéloCité est en temps réel. Si le service ne répond plus depuis 3 minut
 
 ## La ville en 3D
 
-**➜ [Ouvrir la vue 3D](https://ixxs71.github.io/bus-mulhouse/3d.html)**, ou « Voir la carte en 3D » dans le menu.
+**➜ [Ouvrir la vue 3D](https://xstn71.github.io/bus-mulhouse/3d.html)**, ou « Voir la carte en 3D » dans le menu.
 
 Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes restent visibles à travers. Un curseur règle l'opacité, « Vue à plat » revient en vue de dessus. On y retrouve les véhicules, les arrêts, les services, « Autour de moi » et les mêmes préférences que sur la carte 2D.
 
@@ -77,7 +77,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 ## Installer sur Android
 
-1. Ouvrir [la carte](https://ixxs71.github.io/bus-mulhouse/) dans Chrome.
+1. Ouvrir [la carte](https://xstn71.github.io/bus-mulhouse/) dans Chrome.
 2. Menu **⋮**, puis **Installer l'application** ou **Ajouter à l'écran d'accueil**.
 
 ## Limites
