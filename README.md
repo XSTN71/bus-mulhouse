@@ -45,7 +45,7 @@ Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes reste
 
 Le bouton « Relief » soulève le terrain et le teinte selon l'altitude. Les hauteurs y sont doublées : le centre est plat, les collines se voient en dézoomant vers le sud. Les tuiles d'altitude se téléchargent seulement quand le relief est activé.
 
-La Tour de l'Europe et la tour hertzienne du Belvédère sont ajoutées à part ([`web/tours.json`](web/tours.json)) : l'IGN donne 4 m à la première et ne place qu'un point pour la seconde.
+La Tour de l'Europe et la tour hertzienne du Belvédère sont ajoutées à part ([`web/tours.json`](web/tours.json)) : l'IGN donne 4 m à la première et ne place qu'un point pour la seconde. La tour hertzienne est esquissée en treillis par [`outils/creer_pylone.py`](outils/creer_pylone.py), d'après des photos et la vue aérienne de l'IGN : les cotes sont à quelques mètres près et les barres inclinées sont faites de marches. Elle reste opaque quel que soit le curseur.
 
 La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteurs viennent de l'IGN, car OpenStreetMap en renseigne très peu à Mulhouse.
 
@@ -133,8 +133,9 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [Soléa, GTFS-RT](https://www.data.gouv.fr/datasets/fr-200052264-t0014-0000-1) via transport.data.gouv.fr | Retards | Licence Ouverte 2.0 |
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
-| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; les deux tours de la 3D | © contributeurs OpenStreetMap, ODbL |
+| [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; la Tour de l'Europe en 3D | © contributeurs OpenStreetMap, ODbL |
 | [IGN, Plan IGN](https://www.data.gouv.fr/datasets/plan-ign) | Immeubles et hauteurs (3D) ; sol et rails de la place du conducteur | Licence Ouverte 2.0 |
+| [IGN, BD ORTHO](https://www.data.gouv.fr/datasets/bd-ortho-r) | Forme au sol de la tour hertzienne (3D) | Licence Ouverte 2.0 |
 | [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
 
 Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.1 en 3D.

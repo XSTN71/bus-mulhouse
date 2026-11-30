@@ -101,9 +101,10 @@ function ajouterCouches() {
   });
   // L'IGN donne 4 m à la Tour de l'Europe et ne connaît la tour hertzienne que comme un point :
   // les deux sont décrites à part (tours.json). Sans « minzoom », elles servent de repères de loin.
-  plan.addSource("tours", { type: "geojson", data: "tours.json" });
+  // « tolerance: 0 » : les barres du pylône sont trop fines pour être simplifiées.
+  plan.addSource("tours", { type: "geojson", data: "tours.json", tolerance: 0 });
   plan.addLayer({
-    id: "tours", type: "fill-extrusion", source: "tours",
+    id: "tours", type: "fill-extrusion", source: "tours", filter: ["!", ["has", "couleur"]],
     paint: {
       "fill-extrusion-base": ["get", "base"],
       "fill-extrusion-height": ["get", "hauteur"],
@@ -111,6 +112,20 @@ function ajouterCouches() {
       "fill-extrusion-opacity": $("opacite").value / 100
     }
   });
+  // La tour hertzienne (outils/creer_pylone.py) reste opaque : en transparence, son treillis s'efface.
+  // Dézoomé, un simple fût la remplace.
+  const couches = { pylone: { minzoom: 13, filter: ["all", ["has", "couleur"], ["!", ["has", "loin"]]] },
+                    "pylone-loin": { maxzoom: 13, filter: ["has", "loin"] } };
+  for (const [id, choix] of Object.entries(couches)) {
+    plan.addLayer({
+      id, type: "fill-extrusion", source: "tours", ...choix,
+      paint: {
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-height": ["get", "hauteur"],
+        "fill-extrusion-color": ["get", "couleur"]
+      }
+    });
+  }
 }
 
 // --- Relief : sol en volume, ombrage et teintes d'altitude, à la demande --------------
