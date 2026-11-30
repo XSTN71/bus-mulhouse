@@ -58,7 +58,7 @@ La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteur
 
 En 3D, toucher un bus ou un tram, puis « Place du conducteur » : la caméra suit son trajet à hauteur de conducteur. « Trajet entier ×8 » rejoue la course depuis son départ. « Descendre », ou le bouton retour du téléphone, revient à la carte.
 
-Ce n'est pas une caméra embarquée : la position reste estimée d'après l'horaire. Le décor est dessiné avec les données de l'IGN, sans arbres en volume, sans feux et sans façades. Le trajet peut s'écarter de quelques mètres de la rue ou des rails dessinés. Le bouton n'apparaît pas pour les rares parcours dont le tracé réel manque.
+Ce n'est pas une caméra embarquée : la position reste estimée d'après l'horaire. Le décor est dessiné avec les données de l'IGN, sans feux et sans façades. Les arbres s'affichent si leur case était cochée avant de monter. Au-dessus du trajet, leur feuillage est relevé à 4,5 m ou resserré, et un tronc tombant sur le tracé est retiré. Le trajet peut s'écarter de quelques mètres de la rue ou des rails dessinés. Le bouton n'apparaît pas pour les rares parcours dont le tracé réel manque.
 
 ## Ce que fait la carte
 

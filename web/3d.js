@@ -201,8 +201,12 @@ const PORTS = [
 ];
 const VERTS = ["#5E8F45", "#4F7F38", "#2F5D3C", "#47754A", "#8DAF58", "#85A95F"];
 const ARBRES_MAXI = 1500, ARBRES_RAYON = 500;   // les plus proches du centre de la vue, en mètres
+const ARBRES_AU_VOLANT = 250;                   // rayon autour du véhicule, place du conducteur
+const COULOIR = 2, PASSAGE_LIBRE = 4.5;         // demi-largeur et hauteur laissées libres au véhicule (m)
 
-function volumesArbre(p) {
+// « ecart » : distance de l'arbre au trajet suivi, pour la place du conducteur.
+function volumesArbre(p, ecart = Infinity) {
+  if (ecart < 1.5) return [];   // tracé ou position imprécis : la caméra ne traverse pas un tronc
   const parLon = 111320 * Math.cos(p.lat * Math.PI / 180);
   const rond = (rayon, cotes) => {
     const bord = Array.from({ length: cotes + 1 }, (_, i) => {
@@ -213,8 +217,15 @@ function volumesArbre(p) {
   };
   const volume = (rayon, cotes, b, h, c) => ({ type: "Feature", properties: { b, h, c }, geometry: rond(rayon, cotes) });
   const port = PORTS[p.forme] ?? PORTS[0];
-  return [volume(Math.min(.45, Math.max(.15, p.d / 24)), 4, 0, port[0][0] * p.h, "#6B5442"),
-    ...port.map(([de, a, largeur]) => volume(p.d / 2 * largeur, 8, de * p.h, a * p.h, VERTS[p.forme] ?? VERTS[0]))];
+  const couronne = port[0][0] * p.h;
+  let bas = couronne, rayon = p.d / 2;
+  if (ecart - rayon < COULOIR) {   // la couronne surplombe le passage
+    if (p.h >= PASSAGE_LIBRE + 1.5) bas = Math.max(bas, PASSAGE_LIBRE);   // relevée, comme un arbre élagué
+    else rayon = Math.max(.3, ecart - COULOIR);                          // petit arbre : resserré
+  }
+  const etage = part => bas + (part * p.h - couronne) * (p.h - bas) / (p.h - couronne);
+  return [volume(Math.min(.45, Math.max(.15, p.d / 24)), 4, 0, bas, "#6B5442"),
+    ...port.map(([de, a, largeur]) => volume(rayon * largeur, 8, etage(de), etage(a), VERTS[p.forme] ?? VERTS[0]))];
 }
 
 function groupeArbres() {
@@ -225,27 +236,30 @@ function groupeArbres() {
     id, type: "fill-extrusion", source: id, layout: { visibility: "none" },
     paint: { "fill-extrusion-color": ["get", "c"], "fill-extrusion-base": ["get", "b"], "fill-extrusion-height": ["get", "h"] }
   }, "immeubles");
-  let points = [], montres = false;
+  let points = [], montres = false, route = null;   // route : où est le véhicule et son trajet, au volant
   const tracer = () => {
-    if (!montres) return;
-    const { lat, lng } = plan.getCenter(), parLon = 111320 * Math.cos(lat * Math.PI / 180);
+    if (!montres || (conduite && !route)) return;
+    const { lat, lng } = conduite ? route.ici : plan.getCenter(), parLon = 111320 * Math.cos(lat * Math.PI / 180);
+    const rayon = conduite ? ARBRES_AU_VOLANT : ARBRES_RAYON;
     const proches = [];
     for (const p of points) {
       const x = (p.lon - lng) * parLon, y = (p.lat - lat) * 111130, d2 = x * x + y * y;
-      if (d2 < ARBRES_RAYON * ARBRES_RAYON) proches.push([d2, p]);
+      if (d2 < rayon * rayon) proches.push([d2, p]);
     }
     proches.sort((a, b) => a[0] - b[0]);
-    plan.getSource(id).setData(collection(proches.slice(0, ARBRES_MAXI).flatMap(([, p]) => volumesArbre(p))));
+    plan.getSource(id).setData(collection(proches.slice(0, ARBRES_MAXI)
+      .flatMap(([, p]) => volumesArbre(p, conduite ? route.ecart(p) : Infinity))));
   };
-  plan.on("moveend", tracer);
+  // Au volant, la caméra bouge à chaque image : c'est conducteur.js qui demande de retracer.
+  plan.on("moveend", () => { if (!conduite) tracer(); });
   return {
     afficher(oui) {
-      const voir = oui && !conduite;
-      if (voir === montres) return;
-      montres = voir;
-      plan.setLayoutProperty(id, "visibility", voir ? "visible" : "none");
+      if (oui === montres) return;
+      montres = oui;
+      plan.setLayoutProperty(id, "visibility", oui ? "visible" : "none");
       tracer();
     },
+    suivre(ici, ecart) { route = { ici, ecart }; tracer(); },
     remplir(nouveaux) { points = nouveaux; tracer(); }
   };
 }

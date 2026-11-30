@@ -54,6 +54,18 @@ function capSurTrace(trace, s) {
 
 const decale = ([lon, lat], est, nord) => [lon + est / M_LON, lat + nord / M_LAT];
 
+// Distance en mètres d'un point { lat, lon } à une ligne de points [longitude, latitude].
+function ecartALaLigne(p, ligne) {
+  let mini = Infinity;
+  for (let i = 1; i < ligne.length; i++) {
+    const ax = (ligne[i - 1][0] - p.lon) * M_LON, ay = (ligne[i - 1][1] - p.lat) * M_LAT;
+    const dx = (ligne[i][0] - p.lon) * M_LON - ax, dy = (ligne[i][1] - p.lat) * M_LAT - ay;
+    const u = Math.max(0, Math.min(1, -(ax * dx + ay * dy) / (dx * dx + dy * dy || 1)));
+    mini = Math.min(mini, Math.hypot(ax + u * dx, ay + u * dy));
+  }
+  return mini;
+}
+
 // Bloc à la taille d'un bus ou d'un tram, orienté selon son tracé.
 function bloc(trace, s, ligne) {
   const [longueur, largeur, hauteur] = GABARITS[ligne.groupe] ?? GABARITS.autre;
@@ -108,6 +120,7 @@ function montrerDecor(oui) {
   plan.setTerrain(!oui && relief ? { source: "relief", exaggeration: GROSSISSEMENT } : null);
 
   if (oui) {
+    plan.moveLayer("arbres", "immeubles");   // au-dessus du trajet peint au sol
     peintureCarte = ["immeubles", "tours"].map(id => [id, plan.getPaintProperty(id, "fill-extrusion-color")]);
     plan.setPaintProperty("immeubles", "fill-extrusion-color",
       ["match", ["get", "symbo"], "EGLISE_SURF", "#C77B55", "BATI_PUBLIC", "#C9B79A", "HANGAR_COMMERCIAL", "#9FA9B5", "#D8CFC2"]);
@@ -118,7 +131,7 @@ function montrerDecor(oui) {
   ["immeubles", "tours"].forEach(id => plan.setPaintProperty(id, "fill-extrusion-opacity", oui ? 1 : $("opacite").value / 100));
   plan.setSky(oui ? CIEL : undefined);
   GESTES.forEach(g => plan[g][oui ? "disable" : "enable"]());
-  afficherCouches();   // les services restent masqués pendant le trajet
+  afficherCouches();   // pendant le trajet, les services sont masqués ; les arbres restent s'ils sont cochés
 }
 
 // --- Trajet -----------------------------------------------------------------------
@@ -137,7 +150,7 @@ function prendrePlace(cle) {
   document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click());
   ouvrirPanneau(false);
   conduite = { c, ligne, trace, s: null, cap: null, vitesse: 1, horloge: Date.now() / 1000, avant: performance.now(),
-               voisinsA: 0, texteA: 0,
+               voisinsA: 0, texteA: 0, arbresS: null, points: traceLisse(trace),
                champ: plan.getVerticalFieldOfView(),
                camera: { center: plan.getCenter(), zoom: plan.getZoom(), pitch: plan.getPitch(), bearing: plan.getBearing() } };
 
@@ -147,7 +160,7 @@ function prendrePlace(cle) {
   plan.setMaxPitch(85);
   elargirChamp();
   plan.getSource("trajet").setData({ type: "Feature", properties: { couleur: ligne.couleur },
-                                     geometry: { type: "LineString", coordinates: traceLisse(trace) } });
+                                     geometry: { type: "LineString", coordinates: conduite.points } });
   plan.getSource("quais").setData(collection(c.p.d.map(d => {
     const [lat, lon] = pointSurTrace(trace, d);
     return pointGeo(lat, lon, { couleur: ligne.couleur });
@@ -214,6 +227,12 @@ function rouler(maintenant) {
   const vise = decale(ici, Math.cos(k.cap) * VISEE, Math.sin(k.cap) * VISEE);
   plan.jumpTo({ ...plan.calculateCameraOptionsFromTo(new maplibregl.LngLat(...ici), HAUTEUR_YEUX, new maplibregl.LngLat(...vise), 0), elevation: 0 });
 
+  // Arbres : retracés tous les 40 m, dégagés du trajet entre 60 m derrière et 320 m devant (un point tous les 5 m).
+  if (k.arbresS === null || Math.abs(k.s - k.arbresS) > 40) {
+    k.arbresS = k.s;
+    const devant = k.points.slice(Math.max(0, Math.floor((k.s - 60) / 5)), Math.ceil((k.s + 320) / 5) + 1);
+    COUCHES.arbres.groupe.suivre({ lat: ici[1], lng: ici[0] }, p => ecartALaLigne(p, devant));
+  }
   if (maintenant - k.voisinsA > 150) {
     k.voisinsA = maintenant;
     plan.getSource("voisins").setData(collection(voisins(t, ici)));
