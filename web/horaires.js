@@ -9,6 +9,10 @@ const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { timeZone: "Eu
 let D, retards = { ts: 0, courses: {} };
 let actives = [], jourActif = "";
 
+// Au-delà de 3 min, un relevé des retards ne sert plus. La même règle vaut pour les horaires et pour
+// le message « Temps réel indisponible » : sinon des retards périmés restent appliqués sous ce message.
+const releveFrais = t => t - retards.ts < 180;
+
 // Panne au démarrage : dire quoi, et proposer de recommencer.
 function panne(texte) {
   $("compte").textContent = `${texte} `;
@@ -64,7 +68,7 @@ function horaires(c) {
   const n = c.p.a.length;
   const arr = new Array(n), dep = new Array(n), saute = new Array(n).fill(false);
   for (let i = 0; i < n; i++) { arr[i] = c.debut + c.profil[2 * i]; dep[i] = c.debut + c.profil[2 * i + 1]; }
-  const rt = retards.courses[c.id];
+  const rt = releveFrais(Date.now() / 1000) ? retards.courses[c.id] : undefined;
   if (!rt) return { arr, dep, saute, direct: false, annule: false, retard: null };
 
   const connus = c.p.q.map((seq, i) => {
@@ -132,11 +136,9 @@ async function rafraichirRetards() {
   try {
     const reponse = await fetch(URL_RT, { cache: "no-store" });
     if (!reponse.ok) throw new Error(reponse.status);
-    const r = lireRetards(new Uint8Array(await reponse.arrayBuffer()));
-    retards = Date.now() / 1000 - r.ts < 180 ? r : { ts: 0, courses: {} };
+    retards = lireRetards(new Uint8Array(await reponse.arrayBuffer()));
   } catch {
-    // Coupure brève : on garde le dernier relevé tant qu'il a moins de 3 min.
-    if (Date.now() / 1000 - retards.ts >= 180) retards = { ts: 0, courses: {} };
+    // Coupure brève : le dernier relevé reste, et sert tant qu'il est frais.
   }
 }
 
@@ -224,6 +226,6 @@ function ficheVehicule(ligne, c, h, pos) {
 function etatReseau(nombre, direct, annulees, t) {
   return {
     compte: `${nombre} véhicules, ${direct} en temps réel` + (annulees ? ` · ${annulees} annulé(s)` : ""),
-    etat: retards.ts && t - retards.ts < 180 ? "" : "· Temps réel indisponible : horaires théoriques"
+    etat: releveFrais(t) ? "" : "· Temps réel indisponible : horaires théoriques"
   };
 }
