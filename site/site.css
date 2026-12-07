@@ -93,7 +93,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 /* Fonctions */
 .fonctions { padding: 24px 0 48px; border-top: 1px solid var(--bordure); }
 .fonctions h2 { font-size: 1.8rem; margin-top: 32px; }
-.grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 24px; }
+.grille { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; margin-top: 24px; }
 .grille figure { margin: 0; }
 .grille img { width: 100%; max-width: 260px; margin: 0 auto 16px; border-width: 6px; border-radius: 22px; }
 .grille figcaption { color: var(--texte-discret); }
@@ -121,6 +121,9 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 .tableau th, .tableau td { text-align: left; padding: 8px 6px; overflow-wrap: anywhere; border-bottom: 1px solid var(--bordure); vertical-align: top; }
 .tableau th { color: var(--texte-discret); font-weight: 600; }
 
+@media (max-width: 1100px) {
+  .grille { grid-template-columns: repeat(2, 1fr); }
+}
 @media (max-width: 820px) {
   .accroche { grid-template-columns: 1fr; padding-top: 16px; gap: 28px; }
   .grille, .bandes { grid-template-columns: 1fr; }

@@ -56,7 +56,7 @@ La 3D demande du réseau et davantage de ressources que la carte 2D. Les hauteur
 
 ### Place du conducteur
 
-En 3D, toucher un bus ou un tram, puis « Place du conducteur » : la caméra suit son trajet à hauteur de conducteur. « Trajet entier ×8 » rejoue la course depuis son départ. « Descendre », ou le bouton retour du téléphone, revient à la carte.
+En 3D, toucher un bus, un tram ou un train, puis « Place du conducteur » : la caméra suit son trajet à hauteur de conducteur. « Trajet entier ×8 » rejoue la course depuis son départ. « Descendre », ou le bouton retour du téléphone, revient à la carte.
 
 Ce n'est pas une caméra embarquée : la position reste estimée d'après l'horaire. Le décor est dessiné avec les données de l'IGN, sans feux et sans façades. Les arbres s'affichent si leur case était cochée avant de monter. Au-dessus du trajet, leur feuillage est relevé à 4,5 m ou resserré, et un tronc tombant sur le tracé est retiré. Le trajet peut s'écarter de quelques mètres de la rue ou des rails dessinés. Le bouton n'apparaît pas pour les rares parcours dont le tracé réel manque.
 
@@ -65,6 +65,10 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 Les trains SNCF qui passent dans l'agglomération roulent sur la carte : TER, TGV INOUI, OUIGO, Lyria et ICE. Chacun est suivi de la gare qui précède la zone à celle qui la suit, avec le retard annoncé par la SNCF. Les gares de la zone affichent leurs prochains départs et arrivées, avec la vraie origine et le vrai terminus du train.
 
 Les tram-trains restent ceux de Soléa. Les cars TER ne sont pas montrés. Le GTFS de la SNCF ne donne pas les numéros de voie.
+
+<p>
+  <img src="docs/gare.png" width="300" alt="Départs et arrivées des trains en gare de Mulhouse, avec le numéro et le retard">
+</p>
 
 ## Ce que fait la carte
 

@@ -11,6 +11,10 @@ const plan = L.map("plan", {
   preferCanvas: true,
   renderer: L.canvas({ tolerance: TACTILE ? 10 : 2 })   // arrêts plus faciles à toucher
 }).setView([47.7495, 7.335], 13);
+// Leaflet dessine les boutons de zoom au-dessus des fiches : une fiche large
+// (gare) passait dessous. On recadre la carte pour l'ouvrir sous les boutons.
+const zoom = plan.zoomControl.getContainer();
+L.Popup.mergeOptions({ autoPanPaddingTopLeft: L.point(5, zoom.offsetTop + zoom.offsetHeight + 8) });
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19, opacity: .65,
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -19,7 +23,8 @@ const coucheLignes = L.layerGroup().addTo(plan);
 const coucheArrets = L.layerGroup();
 const coucheVehicules = L.layerGroup().addTo(plan);
 const coucheMoi = L.layerGroup().addTo(plan);
-const tailleFiche = () => Math.min(420, window.innerWidth - 60);
+// Largeur du texte : la fiche ajoute 66 px de marges sur écran tactile, plus 5 px d'écart de chaque côté.
+const tailleFiche = () => Math.min(420, window.innerWidth - 80);
 const hauteurFiche = () => Math.round(window.innerHeight * .6);
 
 // --- Animation ----------------------------------------------------------------
