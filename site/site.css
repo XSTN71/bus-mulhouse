@@ -1,0 +1,118 @@
+/* Site vitrine de Mulhouse Roule. Couleur de marque : le rouge de la roue. */
+
+:root {
+  --roue: #B3202A;
+  --roue-survol: #931A22;
+  --sur-roue: #FFFFFF;
+  --nuit: #173F61;
+  --fond: #F7F5F2;
+  --surface: #FFFFFF;
+  --bordure: #DED8D0;
+  --texte: #1E2329;
+  --texte-discret: #5E6670;
+  --lien: #9E1C25;
+  --ombre: 0 10px 30px rgb(30 35 41 / 0.12);
+  --police: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --roue: #E0525A;
+    --roue-survol: #EA737A;
+    --sur-roue: #1A0E0F;
+    --nuit: #9CC3E6;
+    --fond: #15181C;
+    --surface: #1E2227;
+    --bordure: #343A42;
+    --texte: #E8E6E3;
+    --texte-discret: #A3AAB3;
+    --lien: #F08C92;
+    --ombre: 0 10px 30px rgb(0 0 0 / 0.45);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --roue: #E0525A; --roue-survol: #EA737A; --sur-roue: #1A0E0F; --nuit: #9CC3E6;
+  --fond: #15181C; --surface: #1E2227; --bordure: #343A42; --texte: #E8E6E3;
+  --texte-discret: #A3AAB3; --lien: #F08C92; --ombre: 0 10px 30px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font: 17px/1.55 var(--police);
+}
+
+a { color: var(--lien); }
+img { max-width: 100%; height: auto; display: block; }
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
+
+.bandeau, main, .pied { max-width: 1100px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
+
+/* En-tête */
+.bandeau {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap;
+}
+.marque { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--texte); font-weight: 700; font-size: 1.25rem; }
+.bandeau nav { display: flex; gap: 18px; flex-wrap: wrap; }
+.bandeau nav a { color: var(--texte-discret); text-decoration: none; font-weight: 600; }
+.bandeau nav a:hover { color: var(--roue); }
+
+/* Accroche */
+.accroche {
+  display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: center;
+  padding: 40px 0 56px;
+}
+.accroche h1 { font-size: clamp(2rem, 4.6vw, 3.2rem); letter-spacing: -0.02em; }
+.chapo { font-size: 1.15rem; color: var(--texte-discret); max-width: 34em; }
+.boutons { display: flex; gap: 12px; flex-wrap: wrap; margin: 28px 0 14px; }
+.discret { color: var(--texte-discret); font-size: 0.95rem; }
+
+.btn {
+  display: inline-block; padding: 12px 22px; border-radius: 999px; font-weight: 700;
+  text-decoration: none; border: 2px solid var(--roue);
+}
+.btn-roue { background: var(--roue); color: var(--sur-roue); }
+.btn-roue:hover { background: var(--roue-survol); border-color: var(--roue-survol); }
+.btn-contour { color: var(--roue); background: transparent; }
+.btn-contour:hover { background: var(--roue); color: var(--sur-roue); }
+
+.telephone { margin: 0; justify-self: center; }
+.telephone img, .grille img {
+  border-radius: 28px; border: 8px solid var(--texte); box-shadow: var(--ombre); background: var(--surface);
+}
+.telephone img { width: min(300px, 70vw); }
+
+/* Fonctions */
+.fonctions { padding: 24px 0 48px; border-top: 1px solid var(--bordure); }
+.fonctions h2 { font-size: 1.8rem; margin-top: 32px; }
+.grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 24px; }
+.grille figure { margin: 0; }
+.grille img { width: 100%; max-width: 260px; margin: 0 auto 16px; border-width: 6px; border-radius: 22px; }
+.grille figcaption { color: var(--texte-discret); }
+.grille figcaption strong { display: block; color: var(--texte); font-size: 1.1rem; margin-bottom: 4px; }
+
+/* Encadrés */
+.bandes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-bottom: 56px; }
+.carte-info {
+  background: var(--surface); border: 1px solid var(--bordure); border-radius: 16px;
+  padding: 22px; border-top: 4px solid var(--roue);
+}
+.carte-info h3 { color: var(--nuit); font-size: 1.15rem; }
+.carte-info p { margin: 0 0 0.7em; }
+
+/* Pied */
+.pied { border-top: 1px solid var(--bordure); padding-top: 24px; padding-bottom: 40px; color: var(--texte-discret); font-size: 0.92rem; }
+
+@media (max-width: 820px) {
+  .accroche { grid-template-columns: 1fr; padding-top: 16px; gap: 28px; }
+  .grille, .bandes { grid-template-columns: 1fr; }
+  .grille img { max-width: 240px; }
+}

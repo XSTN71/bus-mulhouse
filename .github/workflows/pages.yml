@@ -1,6 +1,6 @@
 name: Publier la carte
 
-# Reconstruit donnees.json à partir du GTFS du jour, puis publie web/ sur GitHub Pages.
+# Reconstruit donnees.json à partir du GTFS du jour, puis publie la vitrine (site/) et la carte (web/, sous carte/).
 on:
   push:
     branches: [master]
@@ -25,9 +25,10 @@ jobs:
           python-version: "3.14"
       # Si le téléchargement ou la conversion échoue, la version déjà en ligne reste en place.
       - run: python construire.py --force
+      - run: python outils/assembler_site.py
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: web
+          path: _site
 
   publier:
     needs: construire

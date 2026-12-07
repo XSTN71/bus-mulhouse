@@ -1,8 +1,8 @@
-# Bus Mulhouse
+# Mulhouse Roule
 
 Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, arceaux à vélo et arbres des rues**.
 
-**➜ [Ouvrir la carte](https://xstn71.github.io/bus-mulhouse/)**
+**➜ [Ouvrir la carte](https://mulhouseroule.fr/carte/)** · [Présentation](https://mulhouseroule.fr/)
 
 Application **non officielle**, sans lien avec Soléa, Mulhouse Alsace Agglomération ni la Ville de Mulhouse.
 
@@ -36,7 +36,7 @@ Seul VéloCité est en temps réel. Si le service ne répond plus depuis 3 minut
 
 ## La ville en 3D
 
-**➜ [Ouvrir la vue 3D](https://xstn71.github.io/bus-mulhouse/3d.html)**, ou « Voir la carte en 3D » dans le menu.
+**➜ [Ouvrir la vue 3D](https://mulhouseroule.fr/carte/3d.html)**, ou « Voir la carte en 3D » dans le menu.
 
 Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes restent visibles à travers. Un curseur règle l'opacité, « Vue à plat » revient en vue de dessus. On y retrouve les véhicules, les arrêts, les services, « Autour de moi » et les mêmes préférences que sur la carte 2D.
 
@@ -82,7 +82,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 ## Installer sur Android
 
-1. Ouvrir [la carte](https://xstn71.github.io/bus-mulhouse/) dans Chrome.
+1. Ouvrir [la carte](https://mulhouseroule.fr/carte/) dans Chrome.
 2. Menu **⋮**, puis **Installer l'application** ou **Ajouter à l'écran d'accueil**.
 
 ## Limites
@@ -105,7 +105,7 @@ Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`inte
 
 1. [`construire.py`](construire.py) télécharge le GTFS et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier.
 2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT (toutes les 30 s) et VéloCité (toutes les 60 s).
-3. [Un workflow GitHub Actions](.github/workflows/pages.yml) reconstruit les données chaque nuit et publie le dossier `web/`.
+3. [Un workflow GitHub Actions](.github/workflows/pages.yml) reconstruit les données chaque nuit. [`outils/assembler_site.py`](outils/assembler_site.py) place la vitrine (`site/`) à la racine et la carte (`web/`) sous `carte/`, puis le workflow publie l'ensemble.
 
 | Fichier | Rôle |
 |---|---|
@@ -128,7 +128,9 @@ python serveur.py
 
 La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait la même chose.
 
-`outils/creer_icone.py` a servi à dessiner les icônes. Il dépend de Pillow et d'un module absent de ce dépôt ; il est inutile pour faire tourner la carte.
+`serveur.py` sert la carte seule. Pour voir aussi la vitrine : `python outils/assembler_site.py`, puis `python -m http.server -d _site`.
+
+[`outils/creer_identite.py`](outils/creer_identite.py) dessine la roue du logo et les icônes (Pillow). La roue s'inspire de la roue de moulin des armes de Mulhouse, sans reprendre le blason.
 
 ## Données
 

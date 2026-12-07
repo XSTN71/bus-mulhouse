@@ -2,6 +2,9 @@
 data/
 web/data/
 
+# Site assemblé pour la publication (outils/assembler_site.py)
+_site/
+
 # Caches Python et fichiers temporaires
 __pycache__/
 *.pyc

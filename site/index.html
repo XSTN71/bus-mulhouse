@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self';
+  script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mulhouse Roule</title>
+<meta name="description" content="Les bus et trams de Mulhouse en direct sur une carte, en 2D et en 3D. Application gratuite, non officielle, au code ouvert.">
+<meta name="theme-color" content="#B3202A">
+<meta property="og:title" content="Mulhouse Roule">
+<meta property="og:description" content="Les bus et trams de Mulhouse en direct sur une carte, en 2D et en 3D.">
+<meta property="og:image" content="https://mulhouseroule.fr/captures/carte.png">
+<link rel="icon" href="roue.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="carte/icones/icone-192.png">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="bandeau">
+  <a class="marque" href="./">
+    <img src="roue.svg" alt="" width="40" height="40">
+    <span>Mulhouse Roule</span>
+  </a>
+  <nav>
+    <a href="#fonctions">La carte</a>
+    <a href="#installer">Installer</a>
+    <a href="https://github.com/XSTN71/bus-mulhouse">GitHub</a>
+  </nav>
+</header>
+
+<main>
+  <section class="accroche">
+    <div class="texte">
+      <h1>Les bus et trams de Mulhouse, en direct sur une carte.</h1>
+      <p class="chapo">Chaque véhicule avance sur sa ligne, d'après l'horaire et le retard que le réseau annonce en direct. Autour, de quoi finir le trajet : vélos, parkings, recharge.</p>
+      <p class="boutons">
+        <a class="btn btn-roue" href="carte/">Ouvrir la carte</a>
+        <a class="btn btn-contour" href="carte/3d.html">Voir en 3D</a>
+      </p>
+      <p class="discret">Gratuit, sans compte, sans publicité. Application non officielle.</p>
+    </div>
+    <figure class="telephone">
+      <img src="captures/carte.png" width="585" height="1170" alt="La carte de Mulhouse avec les bus et trams en couleur de leur ligne">
+    </figure>
+  </section>
+
+  <section id="fonctions" class="fonctions">
+    <h2>Ce que montre la carte</h2>
+    <div class="grille">
+      <figure>
+        <img src="captures/arret.png" width="585" height="1170" loading="lazy" alt="Fiche d'un arrêt avec les prochains passages">
+        <figcaption><strong>Les prochains passages</strong> Touchez un arrêt : les départs suivants, avec le retard annoncé par le réseau.</figcaption>
+      </figure>
+      <figure>
+        <img src="captures/vue3d.png" width="585" height="1170" loading="lazy" alt="Vue 3D de Mulhouse avec immeubles, relief et véhicules">
+        <figcaption><strong>Mulhouse en 3D</strong> Immeubles, relief, tour de l'Europe et arbres des rues. Prenez la place du conducteur et suivez la ligne.</figcaption>
+      </figure>
+      <figure>
+        <img src="captures/services.png" width="585" height="1170" loading="lazy" alt="Menu des services et leurs repères sur la carte">
+        <figcaption><strong>Autour du réseau</strong> VéloCité en direct, parkings, autopartage, bornes de recharge, arceaux à vélo.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="bandes">
+    <div class="carte-info">
+      <h3>D'où viennent les positions</h3>
+      <p>Les horaires et le temps réel viennent des données ouvertes du réseau. Entre deux arrêts, la position est estimée à partir de l'horaire et du retard annoncé.</p>
+      <p>Quand le temps réel ne répond pas, la carte le dit et revient aux horaires théoriques.</p>
+    </div>
+    <div class="carte-info" id="installer">
+      <h3>Installer sur le téléphone</h3>
+      <p><strong>Android</strong> : ouvrez la carte dans Chrome, menu ⋮, « Installer l'application ».</p>
+      <p><strong>iPhone</strong> : ouvrez la carte dans Safari, bouton Partager, « Sur l'écran d'accueil ».</p>
+      <p>Une fois installée, la carte s'ouvre aussi sans réseau, avec les horaires théoriques.</p>
+    </div>
+    <div class="carte-info">
+      <h3>Code ouvert</h3>
+      <p>Tout le code est sur GitHub : la carte, la 3D et la reconstruction des horaires, faite chaque nuit.</p>
+      <p><a class="btn btn-contour" href="https://github.com/XSTN71/bus-mulhouse">Voir le code sur GitHub</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="pied">
+  <p><strong>Mulhouse Roule</strong> est une application non officielle, sans lien avec Soléa, Mulhouse Alsace Agglomération ni la Ville de Mulhouse.</p>
+  <p>Données : m2A / Soléa, Ville de Mulhouse, IGN (Licence Ouverte 2.0), VéloCité : nextbike (CC0), fond de carte © contributeurs OpenStreetMap.
+    <a href="https://github.com/XSTN71/bus-mulhouse#données">Toutes les sources et licences</a>.</p>
+</footer>
+
+</body>
+</html>

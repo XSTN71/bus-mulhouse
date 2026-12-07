@@ -1,6 +1,6 @@
 "use strict";
 // Cache de l'application. Changer VERSION si la liste ESSENTIELS change.
-const VERSION = "bus-mulhouse-v5";
+const VERSION = "mulhouse-roule-v1";
 const LEAFLET = "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/";
 const ESSENTIELS = [
   "./", "theme.css", "style.css", "flux.js", "horaires.js", "panneau.js", "app.js", "manifest.webmanifest",
@@ -15,8 +15,8 @@ self.addEventListener("install", e => {
 
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    // Les autres sites du même domaine github.io partagent ce stockage : on ne vide que le nôtre.
-    .then(noms => Promise.all(noms.filter(n => n.startsWith("bus-mulhouse-") && n !== VERSION).map(n => caches.delete(n))))
+    // Le domaine peut héberger d'autres pages : on ne vide que nos caches.
+    .then(noms => Promise.all(noms.filter(n => n.startsWith("mulhouse-roule-") && n !== VERSION).map(n => caches.delete(n))))
     .then(() => self.clients.claim()));
 });
 

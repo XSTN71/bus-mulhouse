@@ -1,6 +1,6 @@
 {
-  "name": "Bus Mulhouse (non officiel)",
-  "short_name": "Bus Mulhouse",
+  "name": "Mulhouse Roule (non officiel)",
+  "short_name": "Mulhouse Roule",
   "description": "Bus et trams de l'agglomération mulhousienne sur une carte.",
   "lang": "fr",
   "start_url": "./",
