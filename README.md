@@ -109,6 +109,8 @@ La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle 
 
 Mesure d'audience : Umami Cloud (région UE), sans cookie, sur toutes les pages du domaine `mulhouseroule.fr` seulement (attribut `data-domains` : rien n'est envoyé en local ni depuis une copie du site). Le signal « Do Not Track » est respecté, et un bouton de la page [mentions légales](https://mulhouseroule.fr/mentions-legales.html#mesure-audience) arrête la mesure sur le navigateur (clé `umami.disabled` du stockage local).
 
+La carte compte aussi quelques actions (événements Umami) par la fonction `mesurer()` de `panneau.js` : menu, lignes, services, fiches, « Y aller », « Autour de moi », vue 3D, mode conducteur, installation, panne au démarrage. La vitrine compte ses boutons par l'attribut `data-umami-event`. Règle : jamais de position, de nom d'arrêt ni de trajet dans un événement. Tout nouvel événement s'ajoute à la liste de la page mentions légales.
+
 La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : Umami Cloud, GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa et SNCF), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
 Détail sur le site : [mentions légales et vie privée](https://mulhouseroule.fr/mentions-legales.html). Pour signaler une faille : [SECURITY.md](SECURITY.md).

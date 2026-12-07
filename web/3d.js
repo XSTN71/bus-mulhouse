@@ -290,6 +290,7 @@ function creerGroupe(nom) {
       })));
     }
   };
+  groupe.nom = nom;
   services.set(id, groupe);
   return groupe;
 }
@@ -305,9 +306,11 @@ function toucher(e) {
   }
   if (trouve.layer.id === "arrets") {
     const a = trouve.properties.a;
+    mesurer("fiche-arret", { type: gare(a) ? "gare" : "arret" });
     ouvrirFiche(versGeo(D.arrets[a]), ficheArret(a));
   } else {
     const groupe = services.get(trouve.layer.id), p = groupe.points[trouve.properties.i];
+    mesurer("fiche-service", { nom: groupe.nom });
     ouvrirFiche([p.lon, p.lat], fiche(p, groupe.maj));
   }
 }
@@ -374,6 +377,7 @@ function animer() {
       element.style.width = `${largeurVehicule(ligne)}px`;
       element.innerHTML = contenuVehicule(ligne);
       const bulle = suivreFiche(new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 14 }));
+      bulle.on("open", () => mesurer("fiche-vehicule", { groupe: ligne.groupe }));
       v = { element, bulle, marqueur: new maplibregl.Marker({ element }).setLngLat(versGeo(pos.point)).setPopup(bulle).addTo(plan) };
       vehicules.set(c.cle, v);
     }
@@ -417,12 +421,14 @@ async function demarrer() {
   $("opacite").oninput = () => ["immeubles", "tours"].forEach(id => plan.setPaintProperty(id, "fill-extrusion-opacity", $("opacite").value / 100));
   $("aplat").onclick = () => {
     const aplat = plan.getPitch() > 5;
+    mesurer("vue", { vue: aplat ? "a-plat" : "inclinee" });
     plan.easeTo({ pitch: aplat ? 0 : INCLINAISON, bearing: aplat ? 0 : -20 });
     $("aplat").setAttribute("aria-pressed", aplat);
     $("aplat").textContent = aplat ? "Vue inclinée" : "Vue à plat";
   };
   $("relief").onclick = () => {
     const oui = $("relief").getAttribute("aria-pressed") !== "true";
+    mesurer("relief", { etat: oui ? "affiche" : "masque" });
     garderPreference("relief", oui);
     afficherRelief(oui);
   };

@@ -45,6 +45,7 @@ const nomCourse = c => c.numero ? `${badge(D.lignes[c.p.l])} ${esc(c.numero)}` :
 
 // Panne au démarrage : dire quoi, et proposer de recommencer.
 function panne(texte) {
+  mesurer("panne-demarrage", { page: document.title });
   $("compte").textContent = `${texte} `;
   const bouton = document.createElement("button");
   bouton.textContent = "Réessayer";

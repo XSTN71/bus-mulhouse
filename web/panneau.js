@@ -31,6 +31,14 @@ function guetterFermeture(fermer) {
   return () => guetteur.destroy();
 }
 
+// Mesure d'audience (Umami) : actions anonymes, jamais de position ni de nom d'arrêt (voir les mentions légales).
+// Le script Umami se charge en différé : un appel arrivé avant lui attend la fin du chargement de la page.
+function mesurer(nom, donnees) {
+  const envoyer = () => { try { window.umami?.track(nom, donnees); } catch { /* bloqué ou absent : sans effet */ } };
+  if (window.umami || document.readyState === "complete") envoyer();
+  else addEventListener("load", envoyer, { once: true });
+}
+
 let finPanneau = null;
 
 function ouvrirPanneau(ouvert) {
@@ -65,6 +73,7 @@ function afficherProches() {
       `${departs(s.a, 3)}</section>`).join("") +
     '<p class="discret">Distances à vol d\'oiseau.</p>';
   zone.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
+    mesurer("autour-de-moi-arret", { rang: +b.dataset.k + 1 });
     ouvrirPanneau(false);
     carte.montrerStation(proches[+b.dataset.k].a);
   });
@@ -72,14 +81,16 @@ function afficherProches() {
 
 function autourDeMoi() {
   const bouton = $("ici");
-  const echec = texte => {
+  const echec = (texte, resultat) => {
+    mesurer("autour-de-moi", { resultat });
     bouton.disabled = false;
     $("proches").innerHTML = `<p class="erreur">${texte}</p>`;
     ouvrirPanneau(true);
   };
-  if (!navigator.geolocation) return echec("Cet appareil ne fournit pas de position.");
+  if (!navigator.geolocation) return echec("Cet appareil ne fournit pas de position.", "indisponible");
   bouton.disabled = true;
   navigator.geolocation.getCurrentPosition(p => {
+    mesurer("autour-de-moi", { resultat: "ok" });
     bouton.disabled = false;
     ici = [p.coords.latitude, p.coords.longitude];
     proches = stationsProches(ici, 5);
@@ -88,7 +99,8 @@ function autourDeMoi() {
     $("panneau").scrollTop = 0;
     // En portrait le panneau couvre le bas : on centre sur la partie visible.
     carte.montrerPosition(ici, p.coords.accuracy, ETROIT.matches && !BAS.matches ? $("panneau").offsetHeight : 0);
-  }, e => echec(e.code === 1 ? "Position refusée : autorisez la localisation pour ce site." : "Position introuvable."),
+  }, e => e.code === 1 ? echec("Position refusée : autorisez la localisation pour ce site.", "refusee")
+                     : echec("Position introuvable.", "introuvable"),
   { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
 
@@ -170,6 +182,7 @@ function construireCouches() {
       afficherCouche(c);
     };
     c.case.onchange = () => {
+      mesurer("service", { nom, etat: c.case.checked ? "affiche" : "masque" });
       garderPreference("couches", Object.keys(COUCHES).filter(n => COUCHES[n].case.checked));
       c.activer();
     };
@@ -210,6 +223,7 @@ function construirePanneau() {
     h.onclick = () => {
       const tous = membres.every(([, i]) => visibles.has(i));
       membres.forEach(([, i]) => tous ? visibles.delete(i) : visibles.add(i));
+      mesurer("lignes", { choix: "groupe", groupe, etat: tous ? "masque" : "affiche" });
       changerSelection();
     };
     const puces = document.createElement("div");
@@ -222,12 +236,17 @@ function construirePanneau() {
       b.title = l.long;
       b.style.background = l.couleur;
       b.style.color = l.texte;
-      b.onclick = () => { visibles.has(i) ? visibles.delete(i) : visibles.add(i); changerSelection(); };
+      b.onclick = () => {
+        visibles.has(i) ? visibles.delete(i) : visibles.add(i);
+        mesurer("lignes", { choix: "ligne", ligne: l.nom, etat: visibles.has(i) ? "affiche" : "masque" });
+        changerSelection();
+      };
       puces.append(b);
     }
     zone.append(h, puces);
   }
   document.querySelectorAll("[data-choix]").forEach(b => b.onclick = () => {
+    mesurer("lignes", { choix: b.dataset.choix });
     visibles.clear();
     D.lignes.forEach((l, i) => {
       if (b.dataset.choix === "tout" || (b.dataset.choix === "tram" && l.groupe === "tram")) visibles.add(i);
@@ -252,9 +271,17 @@ function afficherValidite() {
 function brancherPanneau() {
   $("ici").disabled = false;
   $("ici").onclick = autourDeMoi;
-  $("menu").onclick = () => ouvrirPanneau(!document.body.classList.contains("panneau-ouvert"));
+  $("menu").onclick = () => {
+    const ouvert = !document.body.classList.contains("panneau-ouvert");
+    if (ouvert) mesurer("menu");
+    ouvrirPanneau(ouvert);
+  };
   $("fermer").onclick = () => ouvrirPanneau(false);
   ETROIT.addEventListener("change", () => ouvrirPanneau(false));
+  // Lien « Y aller » des fiches, créé à la volée : un seul écouteur pour toutes.
+  document.addEventListener("click", e => { if (e.target.closest(".y-aller")) mesurer("y-aller"); });
+  addEventListener("appinstalled", () => mesurer("appli-installee"));
+  if (matchMedia("(display-mode: standalone)").matches) mesurer("lancement-appli");
   setInterval(() => { if (!document.hidden) afficherProches(); }, 30000);
   setInterval(actualiserFiches, 15000);
   document.addEventListener("visibilitychange", () => {

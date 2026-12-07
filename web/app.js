@@ -45,6 +45,7 @@ function animer() {
     if (!v) {
       const rang = { tram: 1000, train: 800 }[ligne.groupe] ?? 500;
       v = { marqueur: L.marker(pos.point, { zIndexOffset: rang }).bindPopup("", { maxWidth: tailleFiche() }) };
+      v.marqueur.on("popupopen", () => mesurer("fiche-vehicule", { groupe: ligne.groupe }));
       v.marqueur.addTo(coucheVehicules);
       vehicules.set(c.cle, v);
     }
@@ -94,7 +95,8 @@ function dessinerReseau() {
     const [lat, lon] = D.arrets[a];
     L.circleMarker([lat, lon], gare(a) ? { radius: TACTILE ? 7 : 6, color: "#1B2733", weight: 3, fillColor: "#FFFFFF", fillOpacity: 1 }
                                        : { radius: TACTILE ? 5 : 4, color: "#1B2733", weight: 1.2, fillColor: "#FFFFFF", fillOpacity: 1 })
-      .bindPopup(() => ficheArret(a), { maxWidth: tailleFiche(), maxHeight: hauteurFiche() }).addTo(coucheArrets);
+      .bindPopup(() => ficheArret(a), { maxWidth: tailleFiche(), maxHeight: hauteurFiche() })
+      .on("popupopen", () => mesurer("fiche-arret", { type: gare(a) ? "gare" : "arret" })).addTo(coucheArrets);
   }
 }
 
@@ -107,13 +109,14 @@ function marqueur(nom, p, maj) {
   if (nom === "arceaux") {
     const teinte = getComputedStyle(document.documentElement).getPropertyValue("--texte-discret").trim();
     return L.circleMarker([p.lat, p.lon], { radius: 3, weight: 1, color: teinte, fillColor: teinte, fillOpacity: .8 })
-      .bindPopup(fiche(p), { maxWidth: tailleFiche() });
+      .bindPopup(fiche(p), { maxWidth: tailleFiche() }).on("click", () => mesurer("fiche-service", { nom }));
   }
   const { classe, symbole } = apparence(nom, p);
   const icone = L.divIcon({ className: `poi ${classe}`, iconSize: [22, 20], html: `<div>${esc(symbole)}</div>` });
   // Sous les véhicules, toujours.
   return L.marker([p.lat, p.lon], { icon: icone, zIndexOffset: -2000, title: p.titre })
-    .bindPopup(fiche(p, nom === "velocite" ? maj : 0), { maxWidth: tailleFiche() });
+    .bindPopup(fiche(p, nom === "velocite" ? maj : 0), { maxWidth: tailleFiche() })
+    .on("click", () => mesurer("fiche-service", { nom }));
 }
 
 // Des milliers d'arbres : seuls ceux de la vue sont dessinés, chacun à la taille de sa couronne.
@@ -156,6 +159,7 @@ const carte = {
     groupe.afficher = oui => oui ? groupe.addTo(plan) : groupe.remove();
     groupe.remplir = (points, maj) => {
       // Ne pas refermer la fiche que l'utilisateur est en train de lire.
+      // (Réouverte ici, elle ne compte pas : la mesure suit le clic, pas « popupopen ».)
       let ouverte = null;
       groupe.eachLayer(m => { if (m.isPopupOpen()) ouverte = m.getLatLng(); });
       groupe.clearLayers();

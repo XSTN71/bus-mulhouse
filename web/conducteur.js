@@ -149,7 +149,9 @@ function prendrePlace(cle) {
   // Toutes les fiches se ferment : cachées mais ouvertes, elles prendraient le premier « retour ».
   document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click());
   ouvrirPanneau(false);
+  mesurer("conduite", { groupe: ligne.groupe });
   conduite = { c, ligne, trace, s: null, cap: null, vitesse: 1, horloge: Date.now() / 1000, avant: performance.now(),
+               debut: performance.now(),
                voisinsA: 0, texteA: 0, arbresS: null, points: traceLisse(trace),
                champ: plan.getVerticalFieldOfView(),
                camera: { center: plan.getCenter(), zoom: plan.getZoom(), pitch: plan.getPitch(), bearing: plan.getBearing() } };
@@ -183,8 +185,11 @@ function descendre() {
   if (!conduite) return;
   cancelAnimationFrame(conduite.image);
   conduite.pancarte.remove();
-  const { camera, champ } = conduite;
+  const { camera, champ, debut } = conduite;
   conduite = null;
+  // Durée par tranche : assez pour savoir si le mode retient, sans suivre la personne.
+  const minutes = (performance.now() - debut) / 60000;
+  mesurer("conduite-fin", { duree: minutes < 1 ? "moins de 1 min" : minutes < 5 ? "1 à 5 min" : minutes < 15 ? "5 à 15 min" : "plus de 15 min" });
   verrouEcran?.release().catch(() => {});
   $("tableau").hidden = true;
   document.body.classList.remove("conduite");
@@ -199,6 +204,7 @@ function descendre() {
 // Bascule entre le direct et le trajet complet rejoué depuis le départ.
 function changerVitesse() {
   const direct = conduite.vitesse !== 1;
+  mesurer("conduite-vitesse", { mode: direct ? "direct" : "accelere" });
   conduite.vitesse = direct ? 1 : ACCELERE;
   conduite.horloge = direct ? Date.now() / 1000 : horaires(conduite.c).dep[0];
   conduite.s = conduite.cap = null;
