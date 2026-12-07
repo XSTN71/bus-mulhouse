@@ -1,0 +1,6 @@
+# Tout le site peut être exploré. La carte charge ses données (carte/data/)
+# au rendu : ne pas les bloquer, sinon Google voit une carte vide.
+User-agent: *
+Allow: /
+
+Sitemap: https://mulhouseroule.fr/sitemap.xml

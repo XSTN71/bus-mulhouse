@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Pages à indexer. 3d.html à la racine n'y est pas : c'est une redirection (noindex). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://mulhouseroule.fr/</loc></url>
+  <url><loc>https://mulhouseroule.fr/carte/</loc></url>
+  <url><loc>https://mulhouseroule.fr/carte/3d.html</loc></url>
+  <url><loc>https://mulhouseroule.fr/mentions-legales.html</loc></url>
+</urlset>
