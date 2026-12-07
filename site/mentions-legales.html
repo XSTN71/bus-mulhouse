@@ -47,7 +47,7 @@
 
   <h3>Ce qui reste sur votre appareil</h3>
   <ul>
-    <li><strong>Vos réglages</strong> : services affichés, lignes choisies et relief de la vue 3D.
+    <li><strong>Vos réglages</strong> : services affichés, lignes et trains choisis, relief de la vue 3D.
       La carte les garde dans le stockage local du navigateur et ne les envoie nulle part.
       Pour les effacer, supprimez les données du site dans les réglages du navigateur.</li>
     <li><strong>Votre position</strong> : la carte la demande seulement si vous touchez « Autour de moi ».
@@ -68,7 +68,7 @@
     <thead><tr><th>Service</th><th>Ce qu'il fournit</th><th>Pages</th></tr></thead>
     <tbody>
       <tr><td>OpenStreetMap</td><td>Fond de carte</td><td>Carte, 3D</td></tr>
-      <tr><td>transport.data.gouv.fr</td><td>Retards en direct</td><td>Carte, 3D</td></tr>
+      <tr><td>transport.data.gouv.fr</td><td>Retards en direct (Soléa, et SNCF si des trains sont affichés)</td><td>Carte, 3D</td></tr>
       <tr><td>data.mulhouse-alsace.fr (m2A)</td><td>Parkings, autopartage, recharge, arceaux</td><td>Carte, 3D</td></tr>
       <tr><td>nextbike</td><td>Stations VéloCité en direct</td><td>Carte, 3D</td></tr>
       <tr><td>Cloudflare (cdnjs)</td><td>Bibliothèque Leaflet</td><td>Carte</td></tr>
@@ -89,6 +89,8 @@
   <h2 id="donnees">Données et code</h2>
   <p>Horaires, retards et services viennent des données ouvertes de m2A, Soléa, de la Ville de Mulhouse, de l'IGN et de nextbike.
     Fond de carte © contributeurs OpenStreetMap.
+    Les trains viennent des horaires de SNCF Voyageurs et des tracés de Train Nomade, d'après OpenStreetMap :
+    ces données, et le fichier <a href="carte/data/trains.json">trains.json</a> qui en dérive, sont sous licence ODbL 1.0.
     <a href="https://github.com/XSTN71/bus-mulhouse#données">Toutes les sources et leurs licences</a>.</p>
   <p>La roue du logo reprend celle des armes de Mulhouse, redessinée d'après une gravure de 1849 (domaine public).</p>
 

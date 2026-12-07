@@ -69,10 +69,12 @@ function reseauVisible() {
   return {
     lignes: collection([...traces].map(([t, l]) => ({
       type: "Feature",
-      properties: { couleur: D.lignes[l].couleur, tram: D.lignes[l].groupe === "tram" ? 1 : 0 },
+      properties: { couleur: D.lignes[l].couleur, rang: { train: 0, tram: 2 }[D.lignes[l].groupe] ?? 1 },
       geometry: { type: "LineString", coordinates: D.traces[t].pts.map(versGeo) }
     }))),
-    arrets: collection([...arrets].map(a => pointGeo(D.arrets[a][0], D.arrets[a][1], { a })))
+    // Les gares hors zone ne sont pas dessinées : leurs départs ne sont pas tous connus.
+    arrets: collection([...arrets].filter(a => D.arrets[a][3] !== 2)
+      .map(a => pointGeo(D.arrets[a][0], D.arrets[a][1], { a, gare: gare(a) ? 1 : 0 })))
   };
 }
 
@@ -83,12 +85,13 @@ function ajouterCouches() {
   plan.addLayer({ id: "precision", type: "fill", source: "precision", paint: { "fill-color": variable("--primaire"), "fill-opacity": .15 } });
   plan.addLayer({
     id: "lignes", type: "line", source: "lignes",
-    layout: { "line-join": "round", "line-cap": "round", "line-sort-key": ["get", "tram"] },
-    paint: { "line-color": ["get", "couleur"], "line-width": ["case", ["==", ["get", "tram"], 1], 5, 3], "line-opacity": .9 }
+    layout: { "line-join": "round", "line-cap": "round", "line-sort-key": ["get", "rang"] },
+    paint: { "line-color": ["get", "couleur"], "line-width": ["match", ["get", "rang"], 2, 5, 0, 4, 3], "line-opacity": .9 }
   });
   plan.addLayer({
     id: "arrets", type: "circle", source: "arrets", minzoom: 14,
-    paint: { "circle-radius": TACTILE ? 6 : 5, "circle-color": "#FFFFFF", "circle-stroke-color": "#1B2733", "circle-stroke-width": 1.5,
+    paint: { "circle-radius": ["+", TACTILE ? 6 : 5, ["*", 2, ["get", "gare"]]], "circle-color": "#FFFFFF",
+             "circle-stroke-color": "#1B2733", "circle-stroke-width": ["+", 1.5, ["*", 1.5, ["get", "gare"]]],
              "circle-pitch-alignment": "map" }
   });
   plan.addLayer({
@@ -358,12 +361,13 @@ function animer() {
   const maintenant = new Date(), t = maintenant.getTime() / 1000;
   chargerJour(maintenant);
   const vus = new Set();
-  let direct = 0;
+  let direct = 0, trains = 0;
   const { liste, annulees } = vehiculesEnCours(t, visibles);
 
   for (const { c, h, pos, ligne } of liste) {
     vus.add(c.cle);
-    if (h.direct) direct++;
+    if (c.p.train) trains += dansZone(pos.point);
+    else if (h.direct) direct++;
     let v = vehicules.get(c.cle);
     if (!v) {
       const element = document.createElement("div");
@@ -386,7 +390,7 @@ function animer() {
     if (!vus.has(cle)) { v.marqueur.remove(); vehicules.delete(cle); }
   }
 
-  const resume = etatReseau(vus.size, direct, annulees, t);
+  const resume = etatReseau(liste.length - liste.filter(x => x.c.p.train).length, direct, annulees, t, trains);
   $("compte").textContent = resume.compte;
   $("etat").textContent = resume.etat;
 }
@@ -394,6 +398,7 @@ function animer() {
 // --- Démarrage -----------------------------------------------------------------
 async function demarrer() {
   D = await (await fetch("data/donnees.json")).json();
+  await chargerTrains();
   afficherValidite();
   chargerJour(new Date());
 

@@ -2,6 +2,8 @@
 // Lecture des sources en direct depuis le navigateur : GTFS-RT, VéloCité, open data m2A.
 
 const URL_RT = "https://proxy.transport.data.gouv.fr/resource/solea-mulhouse-gtfs-rt";
+// Flux national de la SNCF (environ 1 Mo, 170 Ko compressé) : lu moins souvent, et seulement si des trains sont affichés.
+const URL_RT_TRAINS = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-updates";
 const URL_GBFS = flux => `https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_af/fr/${flux}.json`;
 const URL_JEU = jeu => `https://data.mulhouse-alsace.fr/api/explore/v2.1/catalog/datasets/${jeu}`;
 const URL_PORTAIL = jeu => `${URL_JEU(jeu)}/exports/json`;
@@ -58,8 +60,10 @@ function lireRetards(octets) {
     const arrets = {};
     for (const brutArret of maj[2] ?? []) {
       const s = lireMessage(brutArret);
-      if (!s[1]) continue;
-      arrets[s[1][0]] = [...lireEvenement(s, 2), ...lireEvenement(s, 3), (s[5]?.[0] ?? 0) === 1 ? 1 : 0];
+      const valeur = [...lireEvenement(s, 2), ...lireEvenement(s, 3), (s[5]?.[0] ?? 0) === 1 ? 1 : 0];
+      // Soléa repère l'arrêt par son rang (stop_sequence), la SNCF par son identifiant (stop_id).
+      if (s[1]) arrets[s[1][0]] = valeur;
+      if (s[4]) arrets["s:" + texte.decode(s[4][0])] = valeur;
     }
     courses[texte.decode(trajet[1][0])] = { annule: (trajet[4]?.[0] ?? 0) === 3, arrets };
   }

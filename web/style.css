@@ -24,6 +24,9 @@ aside h3.groupe { cursor: pointer; }
 
 .vehicule div { display: flex; align-items: center; justify-content: center; height: 100%; border: 2px solid var(--texte); font: 700 11px var(--police); box-shadow: 0 1px 4px rgba(0,0,0,.45); border-radius: 11px; }
 .vehicule.tram div { border-radius: 4px; }
+/* Train : rectangle cerclé de blanc, pour ne pas le confondre avec un bus de même couleur. */
+.vehicule.train div { border-radius: 2px; box-shadow: 0 0 0 2px #FFFFFF, 0 1px 5px rgba(0,0,0,.5); }
+.sous-titre { font-weight: 700; margin: .5em 0 .15em; }
 .vehicule.theorique div { border-style: dashed; opacity: .8; }
 .badge { display: inline-block; min-width: 28px; text-align: center; border-radius: 4px; padding: 0 5px; font-weight: 700; border: 1px solid rgba(0,0,0,.35); }
 .passage { margin-top: 2px; }

@@ -43,3 +43,5 @@ button.conduire { margin-top: var(--esp-m); margin-right: var(--esp-m); }
   .maplibregl-popup-content a.y-aller { padding: 11px 20px; }
   #reglages input { height: 44px; }
 }
+/* Fiche de gare : départs et arrivées, la liste défile au lieu de sortir de l'écran. */
+.maplibregl-popup-content { max-height: 60vh; overflow-y: auto; }

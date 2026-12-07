@@ -1,6 +1,6 @@
 # Mulhouse Roule
 
-Les bus et trams de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, arceaux à vélo et arbres des rues**.
+Les bus, trams et trains de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, arceaux à vélo et arbres des rues**.
 
 **➜ [Ouvrir la carte](https://mulhouseroule.fr/carte/)** · [Présentation](https://mulhouseroule.fr/)
 
@@ -60,10 +60,16 @@ En 3D, toucher un bus ou un tram, puis « Place du conducteur » : la caméra su
 
 Ce n'est pas une caméra embarquée : la position reste estimée d'après l'horaire. Le décor est dessiné avec les données de l'IGN, sans feux et sans façades. Les arbres s'affichent si leur case était cochée avant de monter. Au-dessus du trajet, leur feuillage est relevé à 4,5 m ou resserré, et un tronc tombant sur le tracé est retiré. Le trajet peut s'écarter de quelques mètres de la rue ou des rails dessinés. Le bouton n'apparaît pas pour les rares parcours dont le tracé réel manque.
 
+## Les trains
+
+Les trains SNCF qui passent dans l'agglomération roulent sur la carte : TER, TGV INOUI, OUIGO, Lyria et ICE. Chacun est suivi de la gare qui précède la zone à celle qui la suit, avec le retard annoncé par la SNCF. Les gares de la zone affichent leurs prochains départs et arrivées, avec la vraie origine et le vrai terminus du train.
+
+Les tram-trains restent ceux de Soléa. Les cars TER ne sont pas montrés. Le GTFS de la SNCF ne donne pas les numéros de voie.
+
 ## Ce que fait la carte
 
 - Lignes, arrêts et véhicules, avec le choix des lignes affichées.
-- Prochains départs d'un arrêt, avec les retards et les courses annulées quand ils sont annoncés.
+- Prochains départs d'un arrêt, avec les retards et les courses annulées quand ils sont annoncés. Une gare montre aussi les arrivées.
 - « Autour de moi » : les 5 stations les plus proches et leurs 3 prochains départs.
 - « Y aller » : ouvre le point dans l'application GPS (Android) ou dans Google Maps (ailleurs).
 - En portrait comme en paysage, le menu du téléphone se replie. Le bouton « retour » d'Android ferme d'abord le menu ou la fiche ouverte.
@@ -77,6 +83,8 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 | Contour pointillé | Horaire théorique seul |
 | Carré | Tram |
 | Arrondi | Bus |
+| Rectangle cerclé de blanc | Train |
+| Rond à bord épais | Gare |
 
 **Ce ne sont pas des positions GPS.** La carte place chaque véhicule le long de son tracé d'après l'horaire, corrigé du retard annoncé. Le flux temps réel ne couvre pas toutes les lignes : les autres restent sur l'horaire théorique.
 
@@ -95,7 +103,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle part. Le fond de carte chargé autour de vous indique toutefois à OpenStreetMap la zone consultée. Aucun compte, aucune mesure d'audience dans le code.
 
-La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr, data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
+La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa et SNCF), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
 Détail sur le site : [mentions légales et vie privée](https://mulhouseroule.fr/mentions-legales.html). Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
@@ -105,13 +113,15 @@ Le site est entièrement statique, sans serveur applicatif.
 
 Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`integrity`). Une politique de sécurité en tête de `index.html` et `3d.html` liste les origines autorisées : un nouveau service ou une nouvelle version doit y figurer.
 
-1. [`construire.py`](construire.py) télécharge le GTFS et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier.
-2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT (toutes les 30 s) et VéloCité (toutes les 60 s).
+1. [`construire.py`](construire.py) télécharge le GTFS Soléa et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier. Il télécharge aussi le GTFS SNCF et fabrique `web/data/trains.json`, au même format, sous licence ODbL. Sans les trains, la carte est publiée quand même.
+2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT de Soléa (toutes les 30 s), celui de la SNCF (toutes les 90 s, seulement si des trains sont affichés) et VéloCité (toutes les 60 s).
 3. [Un workflow GitHub Actions](.github/workflows/pages.yml) reconstruit les données chaque nuit. [`outils/assembler_site.py`](outils/assembler_site.py) place la vitrine (`site/`) à la racine et la carte (`web/`) sous `carte/`, puis le workflow publie l'ensemble.
 
 | Fichier | Rôle |
 |---|---|
 | `gtfs.py` | Conversion du GTFS, projection des arrêts sur les tracés |
+| `trains.py` | Trains SNCF de la zone, coupés à la gare d'avant et à celle d'après |
+| `sources/voies_ferrees.json` | Tracés des voies entre deux gares, extraits par `outils/creer_voies_ferrees.py` |
 | `web/horaires.js` | Calendrier, retards, positions, prochains départs |
 | `web/panneau.js` | Menu : lignes, services, « Autour de moi » |
 | `web/app.js` | Carte 2D (Leaflet) |
@@ -132,6 +142,8 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 
 `serveur.py` sert la carte seule. Pour voir aussi la vitrine : `python outils/assembler_site.py`, puis `python -m http.server -d _site`.
 
+[`outils/creer_voies_ferrees.py`](outils/creer_voies_ferrees.py) extrait les tracés de Train Nomade autour de Mulhouse. La construction de nuit n'en dépend pas : il suffit de le relancer de temps en temps. Un tronçon sans tracé est dessiné en pointillé, et `construire.py` le signale.
+
 [`outils/creer_identite.py`](outils/creer_identite.py) dessine la roue du logo et les icônes (Pillow). La roue est celle des armes de Mulhouse, redessinée d'après une gravure de 1849 (domaine public), sans l'écu.
 
 ## Données
@@ -148,5 +160,9 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [IGN, BD ORTHO](https://www.data.gouv.fr/datasets/bd-ortho-r) | Forme au sol de la tour hertzienne (3D) | Licence Ouverte 2.0 |
 | [IGN, LiDAR HD](https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_NUAGES-DE-POINTS-LIDAR-HD) | Hauteur et couronne des arbres | Licence Ouverte 2.0 |
 | [Mapterhorn](https://mapterhorn.com/attribution) | Altitudes (relief de la 3D) | licences ouvertes des sources, listées par le projet |
+| [SNCF, horaires](https://www.data.gouv.fr/datasets/horaires-sncf) (GTFS et GTFS-RT) | Trains, gares, retards | ODbL 1.0 |
+| [Train Nomade, tracés ferroviaires](https://www.data.gouv.fr/datasets/traces-ferroviaires-entre-deux-arrets-en-france-geometrie-longueur-vitesse-ponts-tunnels) | Voies entre deux gares, d'après OpenStreetMap | ODbL 1.0 |
+
+`web/data/trains.json` et `sources/voies_ferrees.json` dérivent de ces deux sources : ils sont diffusés sous la même licence ODbL 1.0. Le reste des données de la carte suit les licences de ses sources.
 
 Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.1 en 3D.

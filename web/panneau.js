@@ -7,7 +7,7 @@
 //   montrerPosition(point, precision, couvert)   couvert : pixels cachés par le panneau en bas
 //   montrerStation(arret)
 
-const GROUPES = { tram: "Tram et tram-train", bus: "Bus urbains", periurbain: "Bus périurbains", scolaire: "Scolaires" };
+const GROUPES = { tram: "Tram et tram-train", train: "Trains SNCF", bus: "Bus urbains", periurbain: "Bus périurbains", scolaire: "Scolaires" };
 const TACTILE = matchMedia("(pointer: coarse)").matches;
 // Écran où le panneau se replie : étroit, ou peu haut (téléphone en paysage).
 const ETROIT = matchMedia("(max-width: 700px), (max-height: 500px)");
@@ -95,8 +95,9 @@ function autourDeMoi() {
 // Fiches d'arrêt ouvertes : les départs passés s'en vont, les retards se mettent à jour.
 function actualiserFiches() {
   if (document.hidden) return;
-  for (const zone of document.querySelectorAll("[data-arret]")) {
-    const liste = departs(+zone.dataset.arret, 8);
+  for (const zone of document.querySelectorAll("[data-arret], [data-arrivees]")) {
+    const arrivees = "arrivees" in zone.dataset, a = +(arrivees ? zone.dataset.arrivees : zone.dataset.arret);
+    const liste = departs(a, gare(a) ? 5 : 8, arrivees);
     if (zone.liste !== liste) zone.innerHTML = zone.liste = liste;
   }
 }
@@ -186,14 +187,17 @@ function appliquerSelection() {
 
 function changerSelection() {
   garderPreference("lignes", [...visibles].map(i => D.lignes[i].nom));
+  if (D.trains) garderPreference("trains-vus", true);
   appliquerSelection();
 }
 
 function construirePanneau() {
   const zone = $("lignes");
   const gardees = lirePreference("lignes");
+  // Un choix de lignes gardé d'avant les trains ne doit pas les cacher : ils s'affichent jusqu'au prochain choix.
+  const trainsNeufs = !lirePreference("trains-vus");
   D.lignes.forEach((l, i) => {
-    if (gardees ? gardees.includes(l.nom) : l.groupe !== "scolaire") visibles.add(i);
+    if (gardees ? gardees.includes(l.nom) || (l.groupe === "train" && trainsNeufs) : l.groupe !== "scolaire") visibles.add(i);
   });
   for (const [groupe, titre] of Object.entries(GROUPES)) {
     const membres = D.lignes.map((l, i) => [l, i]).filter(([l]) => l.groupe === groupe)
@@ -239,7 +243,8 @@ function afficherValidite() {
   $("validite").textContent = `Horaires valables du ${jj(D.validite[0])} au ${jj(D.validite[1])}.` +
     (D.publie ? ` Publiés le ${jj(D.publie)}.` : "") +
     (D.recupere ? ` Récupérés le ${jj(D.recupere)}.` : "") +
-    (perimes ? " Ils sont périmés." : "");
+    (perimes ? " Ils sont périmés." : "") +
+    (D.trains ? ` Trains : horaires SNCF Voyageurs récupérés le ${jj(D.trains.recupere)}, tracés Train Nomade d'après OpenStreetMap (licence ODbL).` : "");
   $("validite").classList.toggle("erreur", perimes);
 }
 

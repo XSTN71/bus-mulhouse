@@ -6,12 +6,42 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const badge = l => `<span class="badge" style="background:${esc(l.couleur)};color:${esc(l.texte)}">${esc(l.nom)}</span>`;
 const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
 
-let D, retards = { ts: 0, courses: {} };
+let D, retards = { ts: 0, courses: {} }, retardsTrains = { ts: 0, courses: {}, lu: 0 };
 let actives = [], jourActif = "";
 
 // Au-delà de 3 min, un relevé des retards ne sert plus. La même règle vaut pour les horaires et pour
 // le message « Temps réel indisponible » : sinon des retards périmés restent appliqués sous ce message.
 const releveFrais = t => t - retards.ts < 180;
+// Le flux SNCF est renouvelé chaque minute environ et lu toutes les 90 s : 5 min de marge.
+const releveTrainsFrais = t => t - retardsTrains.ts < 300;
+
+// --- Trains -------------------------------------------------------------------
+// trains.json a la forme de donnees.json (licence ODbL à part) : ses index sont décalés à la suite.
+function fusionnerTrains(T) {
+  const da = D.arrets.length, dl = D.lignes.length, ds = D.services.length;
+  const dt = D.traces.length, dp = D.parcours.length, df = D.profils.length;
+  D.arrets.push(...T.arrets);
+  D.lignes.push(...T.lignes);
+  D.services.push(...T.services);
+  D.traces.push(...T.traces);
+  D.profils.push(...T.profils);
+  for (const p of T.parcours) D.parcours.push({ ...p, l: p.l + dl, t: p.t + dt, a: p.a.map(a => a + da), train: true });
+  for (const [id, p, f, depart, s, numero] of T.courses) D.courses.push([id, p + dp, f + df, depart, s + ds, numero]);
+  D.trains = { zone: T.zone, validite: T.validite, publie: T.publie, recupere: T.recupere };
+}
+
+async function chargerTrains() {
+  try {
+    const r = await fetch("data/trains.json");
+    if (r.ok) fusionnerTrains(await r.json());
+  } catch {
+    // Pas de trains (construction ratée, hors ligne sans cache) : bus et trams restent.
+  }
+}
+
+const gare = a => D.arrets[a][3] === 1;
+const dansZone = ([lat, lon]) => { const z = D.trains.zone; return lat >= z[0] && lat <= z[1] && lon >= z[2] && lon <= z[3]; };
+const nomCourse = c => c.numero ? `${badge(D.lignes[c.p.l])} ${esc(c.numero)}` : badge(D.lignes[c.p.l]);
 
 // Panne au démarrage : dire quoi, et proposer de recommencer.
 function panne(texte) {
@@ -54,10 +84,10 @@ function chargerJour(maintenant) {
     const midi = midiMulhouse(maintenant, decalage);
     const base = midi.getTime() / 1000 - 12 * 3600;   // référence horaire GTFS
     const ok = D.services.map(s => enService(s, midi));
-    for (const [id, p, f, depart, s] of D.courses) {
+    for (const [id, p, f, depart, s, numero] of D.courses) {
       if (!ok[s]) continue;
       const profil = D.profils[f];
-      actives.push({ cle: id + "|" + aaaammjj(midi), id, p: D.parcours[p], profil,
+      actives.push({ cle: id + "|" + aaaammjj(midi), id, p: D.parcours[p], profil, numero,
                      debut: base + depart, fin: base + depart + profil[profil.length - 1] });
     }
   }
@@ -68,11 +98,13 @@ function horaires(c) {
   const n = c.p.a.length;
   const arr = new Array(n), dep = new Array(n), saute = new Array(n).fill(false);
   for (let i = 0; i < n; i++) { arr[i] = c.debut + c.profil[2 * i]; dep[i] = c.debut + c.profil[2 * i + 1]; }
-  const rt = releveFrais(Date.now() / 1000) ? retards.courses[c.id] : undefined;
+  const t = Date.now() / 1000;
+  const rt = c.p.train ? (releveTrainsFrais(t) ? retardsTrains.courses[c.id] : undefined)
+                       : (releveFrais(t) ? retards.courses[c.id] : undefined);
   if (!rt) return { arr, dep, saute, direct: false, annule: false, retard: null };
 
   const connus = c.p.q.map((seq, i) => {
-    const u = rt.arrets[seq];
+    const u = c.p.sid ? rt.arrets["s:" + c.p.sid[i]] : rt.arrets[seq];
     if (!u) return null;
     const [ah, ar, dh, dr, passe] = u;
     saute[i] = !!passe;
@@ -131,15 +163,27 @@ function texteRetard(sec) {
   return m > 0 ? `<span class="alerte">retard ${m} min</span>` : `<span class="succes">avance ${-m} min</span>`;
 }
 
+async function lireFlux(url) {
+  const reponse = await fetch(url, { cache: "no-store" });
+  if (!reponse.ok) throw new Error(reponse.status);
+  return lireRetards(new Uint8Array(await reponse.arrayBuffer()));
+}
+
+// Coupure brève : le dernier relevé reste, et sert tant qu'il est frais.
 async function rafraichirRetards() {
   if (document.hidden) return;
-  try {
-    const reponse = await fetch(URL_RT, { cache: "no-store" });
-    if (!reponse.ok) throw new Error(reponse.status);
-    retards = lireRetards(new Uint8Array(await reponse.arrayBuffer()));
-  } catch {
-    // Coupure brève : le dernier relevé reste, et sert tant qu'il est frais.
-  }
+  await Promise.all([
+    lireFlux(URL_RT).then(r => { retards = r; }, () => {}),
+    rafraichirTrains()
+  ]);
+}
+
+async function rafraichirTrains() {
+  const maintenant = Date.now();
+  if (!D.trains || maintenant - retardsTrains.lu < 90e3) return;
+  if (!D.lignes.some((l, i) => l.groupe === "train" && visibles.has(i))) return;
+  retardsTrains.lu = maintenant;
+  try { retardsTrains = { ...(await lireFlux(URL_RT_TRAINS)), lu: maintenant }; } catch { /* idem */ }
 }
 
 const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 74700);
@@ -152,23 +196,28 @@ function quaisVoisins(arret) {
     .map(([, i]) => i));
 }
 
-function departs(arret, nombre) {
+// Départs (ou arrivées) des 4 prochaines heures. Pour un train, le départ va vers son vrai terminus
+// et l'arrivée vient de sa vraie origine, même hors de la zone gardée.
+function departs(arret, nombre, arrivees = false) {
   const t = Date.now() / 1000, passages = [], quais = quaisVoisins(arret);
   for (const c of actives) {
     if (c.fin + 3600 < t || c.debut > t + 4 * 3600) continue;
     const i = c.p.a.findIndex(a => quais.has(a));
-    if (i < 0 || i === c.p.a.length - 1) continue;   // terminus : pas de départ
-    const h = horaires(c);
-    if (h.dep[i] < t) continue;
+    if (i < 0) continue;
+    // Pas de départ au terminus, pas d'arrivée à l'origine. Un train coupé à la zone garde la gare
+    // d'avant et celle d'après : une gare de la zone n'est en bout de liste que s'il y finit vraiment.
+    if (arrivees ? i === 0 : i === c.p.a.length - 1) continue;
+    const h = horaires(c), quand = arrivees ? h.arr[i] : h.dep[i];
+    if (quand < t) continue;
     // Un départ supprimé reste dans la liste : sinon le voyageur l'attend sans savoir.
-    passages.push({ quand: h.dep[i], c, h, i, motif: h.annule ? "annulé" : h.saute[i] ? "non desservi" : "" });
+    passages.push({ quand, c, h, i, motif: h.annule ? "annulé" : h.saute[i] ? "non desservi" : "" });
   }
   passages.sort((a, b) => a.quand - b.quand);
   const lignes = [];
   let assures = 0;   // « nombre » compte les départs assurés : les supprimés s'ajoutent
   for (const x of passages) {
     if (assures === nombre || lignes.length === 2 * nombre) break;
-    const quoi = `${hhmm(x.quand)} ${badge(D.lignes[x.c.p.l])} ${esc(x.c.p.dir)}`;
+    const quoi = `${hhmm(x.quand)} ${nomCourse(x.c)} ${arrivees ? "de " + esc(x.c.p.o) : esc(x.c.p.dir)}`;
     if (x.motif) {
       lignes.push(`<div class="passage supprime"><s>${quoi}</s> <span class="erreur">${x.motif}</span></div>`);
     } else {
@@ -177,7 +226,7 @@ function departs(arret, nombre) {
         (x.h.direct ? texteRetard(x.h.retard[x.i]) : '<span class="discret">théorique</span>') + "</div>");
     }
   }
-  return lignes.join("") || "<div>Aucun départ dans les 4 h.</div>";
+  return lignes.join("") || `<div>Aucun${arrivees ? "e arrivée" : " départ"} dans les 4 h.</div>`;
 }
 
 // Android : « geo: » ouvre l'application GPS du téléphone. Ailleurs : Google Maps.
@@ -192,6 +241,11 @@ function itineraire(lat, lon, nom) {
 const ficheArret = a => {
   const [lat, lon, nom] = D.arrets[a];
   // La liste est à part : elle se rafraîchit sans toucher au bouton « Y aller ».
+  if (gare(a)) {
+    return `<b>${esc(nom)}</b><div class="sous-titre">Départs</div><div data-arret="${a}">${departs(a, 5)}</div>` +
+      `<div class="sous-titre">Arrivées</div><div data-arrivees="${a}">${departs(a, 5, true)}</div>` +
+      `<div class="discret">Trains SNCF, sans les numéros de voie.</div>${itineraire(lat, lon, nom)}`;
+  }
   return `<b>${esc(nom)}</b><div data-arret="${a}">${departs(a, 8)}</div>${itineraire(lat, lon, `Arrêt ${nom}`)}`;
 };
 
@@ -218,14 +272,16 @@ const contenuVehicule = ligne => `<div style="background:${esc(ligne.couleur)};c
 
 function ficheVehicule(ligne, c, h, pos) {
   const j = pos.suivant;
-  return `${badge(ligne)} <b>→ ${esc(c.p.dir)}</b><br>` +
+  return `${nomCourse(c)} <b>→ ${esc(c.p.dir)}</b><br>` + (c.p.train ? `<span class="discret">de ${esc(c.p.o)}</span><br>` : "") +
     `Prochain arrêt : ${esc(D.arrets[c.p.a[j]][2])} à ${hhmm(h.arr[j])}<br>` +
     (h.direct ? texteRetard(h.retard[j]) : '<span class="discret">horaire théorique</span>');
 }
 
-function etatReseau(nombre, direct, annulees, t) {
+// Les trains se comptent à part, et seulement dans la zone : un TGV vers Paris n'est plus à Mulhouse.
+function etatReseau(nombre, direct, annulees, t, trains = 0) {
   return {
-    compte: `${nombre} véhicules, ${direct} en temps réel` + (annulees ? ` · ${annulees} annulé(s)` : ""),
+    compte: `${nombre} véhicules, ${direct} en temps réel` + (trains ? ` · ${trains} train${trains > 1 ? "s" : ""}` : "") +
+      (annulees ? ` · ${annulees} annulé(s)` : ""),
     etat: releveFrais(t) ? "" : "· Temps réel indisponible : horaires théoriques"
   };
 }

@@ -20,6 +20,7 @@ const coucheArrets = L.layerGroup();
 const coucheVehicules = L.layerGroup().addTo(plan);
 const coucheMoi = L.layerGroup().addTo(plan);
 const tailleFiche = () => Math.min(420, window.innerWidth - 60);
+const hauteurFiche = () => Math.round(window.innerHeight * .6);
 
 // --- Animation ----------------------------------------------------------------
 function animer() {
@@ -27,17 +28,18 @@ function animer() {
   const maintenant = new Date(), t = maintenant.getTime() / 1000;
   chargerJour(maintenant);
   const vus = new Set();
-  let direct = 0;
+  let direct = 0, trains = 0;
   const { liste, annulees } = vehiculesEnCours(t, visibles);
 
   for (const { c, h, pos, ligne } of liste) {
     vus.add(c.cle);
-    if (h.direct) direct++;
+    if (c.p.train) trains += dansZone(pos.point);
+    else if (h.direct) direct++;
 
     let v = vehicules.get(c.cle);
     if (!v) {
-      const tram = ligne.groupe === "tram";
-      v = { marqueur: L.marker(pos.point, { zIndexOffset: tram ? 1000 : 500 }).bindPopup("", { maxWidth: tailleFiche() }) };
+      const rang = { tram: 1000, train: 800 }[ligne.groupe] ?? 500;
+      v = { marqueur: L.marker(pos.point, { zIndexOffset: rang }).bindPopup("", { maxWidth: tailleFiche() }) };
       v.marqueur.addTo(coucheVehicules);
       vehicules.set(c.cle, v);
     }
@@ -59,7 +61,7 @@ function animer() {
   }
 
   $("heure").textContent = maintenant.toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" });
-  const resume = etatReseau(vus.size, direct, annulees, t);
+  const resume = etatReseau(liste.length - liste.filter(x => x.c.p.train).length, direct, annulees, t, trains);
   $("compte").textContent = resume.compte;
   $("etat").textContent = resume.etat;
 }
@@ -74,17 +76,20 @@ function dessinerReseau() {
     traces.set(p.t, p.l);
     p.a.forEach(a => arrets.add(a));
   }
-  // Les bus d'abord, les trams par-dessus.
-  const ordre = [...traces].sort((a, b) => (D.lignes[a[1]].groupe === "tram") - (D.lignes[b[1]].groupe === "tram"));
+  // Les voies ferrées d'abord, les bus par-dessus, les trams en haut.
+  const rang = l => ({ train: 0, tram: 2 }[D.lignes[l].groupe] ?? 1);
+  const ordre = [...traces].sort((a, b) => rang(a[1]) - rang(b[1]));
   for (const [t, l] of ordre) {
     const ligne = D.lignes[l], tram = ligne.groupe === "tram";
-    L.polyline(D.traces[t].pts, { color: ligne.couleur, weight: tram ? 4.5 : 2.5, opacity: .8, interactive: false,
-                                  dashArray: D.traces[t].droit ? "6 6" : null }).addTo(coucheLignes);
+    L.polyline(D.traces[t].pts, { color: ligne.couleur, weight: tram ? 4.5 : ligne.groupe === "train" ? 3.5 : 2.5, opacity: .8,
+                                  interactive: false, dashArray: D.traces[t].droit ? "6 6" : null }).addTo(coucheLignes);
   }
   for (const a of arrets) {
+    if (D.arrets[a][3] === 2) continue;   // gare hors zone : ses départs ne sont pas tous connus
     const [lat, lon] = D.arrets[a];
-    L.circleMarker([lat, lon], { radius: TACTILE ? 5 : 4, color: "#1B2733", weight: 1.2, fillColor: "#FFFFFF", fillOpacity: 1 })
-      .bindPopup(() => ficheArret(a), { maxWidth: tailleFiche() }).addTo(coucheArrets);
+    L.circleMarker([lat, lon], gare(a) ? { radius: TACTILE ? 7 : 6, color: "#1B2733", weight: 3, fillColor: "#FFFFFF", fillOpacity: 1 }
+                                       : { radius: TACTILE ? 5 : 4, color: "#1B2733", weight: 1.2, fillColor: "#FFFFFF", fillOpacity: 1 })
+      .bindPopup(() => ficheArret(a), { maxWidth: tailleFiche(), maxHeight: hauteurFiche() }).addTo(coucheArrets);
   }
 }
 
@@ -166,14 +171,16 @@ const carte = {
 
   montrerStation(a) {
     const [lat, lon] = D.arrets[a];
-    plan.setView([lat, lon], 17);
-    L.popup({ maxWidth: tailleFiche() }).setLatLng([lat, lon]).setContent(ficheArret(a)).openOn(plan);
+    // Sans animation : pendant un zoom animé, Leaflet ne décale pas la carte pour montrer toute la fiche.
+    plan.setView([lat, lon], 17, { animate: false });
+    L.popup({ maxWidth: tailleFiche(), maxHeight: hauteurFiche() }).setLatLng([lat, lon]).setContent(ficheArret(a)).openOn(plan);
   }
 };
 
 // --- Démarrage -----------------------------------------------------------------
 async function demarrer() {
   D = await (await fetch("data/donnees.json")).json();
+  await chargerTrains();
   afficherValidite();
 
   construirePanneau();
