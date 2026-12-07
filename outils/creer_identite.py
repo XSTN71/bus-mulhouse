@@ -1,7 +1,9 @@
 """Dessine la roue de Mulhouse Roule : logo SVG et icônes PNG de l'application.
 
-La roue reprend l'idée des armes de Mulhouse (une roue de moulin à huit palettes),
-sans copier le blason : c'est un dessin propre au projet, qui n'est pas l'emblème de la ville.
+La roue suit la description des armes de Mulhouse : une roue de moulin à quatre rayons
+en croix, un moyeu carré percé, et huit aubes autour de la jante. Le dessin est refait ici,
+d'après la gravure de F.-É. Simon (1849, domaine public) ; il ne copie aucun fichier existant.
+Seule la roue est reprise, sans l'écu : ce n'est pas l'emblème officiel de la ville.
 Une seule géométrie sert au SVG et aux PNG.
 """
 
@@ -18,42 +20,52 @@ ROUGE = "#B3202A"   # couleur de la roue ; contraste 6,4:1 sur blanc
 BLANC = "#FFFFFF"
 
 # Géométrie dans un carré de 100 unités, centre (50, 50).
-JANTE_R, JANTE_E = 24.0, 6.0          # rayon moyen et épaisseur de la jante
-MOYEU_R = 8.5
-RAYON_E = 4.5                         # épaisseur d'un rayon
-PALETTE_IN, PALETTE_OUT, PALETTE_L = 24.0, 43.0, 18.0
-INCLINAISON = -35.0                   # aubes penchées : la roue paraît tourner
-DECALAGE = 22.5                       # rayons entre les aubes
+JANTE_EXT, JANTE_INT = 35.0, 26.5     # rayons extérieur et intérieur de la jante
+RAYON_L = 9.0                         # largeur d'un rayon de la croix
+MOYEU = 10.5                          # demi-côté du moyeu carré
+TROU = 3.5                            # demi-côté de l'ouverture du moyeu
+AUBE_IN, AUBE_OUT = 33.0, 44.5        # les aubes partent de la jante
+AUBE_L_IN, AUBE_L_OUT = 10.0, 16.0     # largeur au pied et en bout : l'aube s'évase
 
 
-def _rect_radial(angle, r1, r2, largeur, inclinaison=0.0):
-    """Rectangle qui part du cercle de rayon r1 à l'angle donné (degrés), long de r2 - r1.
-    inclinaison : le rectangle pivote autour de son point d'attache, comme l'aube d'un moulin."""
+def _aube(angle):
+    """Trapèze d'une aube ; angle en degrés, 0 = en haut, sens horaire."""
     a = math.radians(angle)
-    ox, oy = 50 + math.cos(a) * r1, 50 + math.sin(a) * r1
-    d = a + math.radians(inclinaison)
-    ux, uy = math.cos(d), math.sin(d)
-    vx, vy = -uy * largeur / 2, ux * largeur / 2
-    long = r2 - r1
-    return [(ox - vx, oy - vy), (ox + ux * long - vx, oy + uy * long - vy),
-            (ox + ux * long + vx, oy + uy * long + vy), (ox + vx, oy + vy)]
+    ux, uy = math.sin(a), -math.cos(a)       # vers l'extérieur
+    vx, vy = -uy, ux                         # perpendiculaire
+    pied = (50 + ux * AUBE_IN, 50 + uy * AUBE_IN)
+    bout = (50 + ux * AUBE_OUT, 50 + uy * AUBE_OUT)
+    return [(pied[0] - vx * AUBE_L_IN / 2, pied[1] - vy * AUBE_L_IN / 2),
+            (bout[0] - vx * AUBE_L_OUT / 2, bout[1] - vy * AUBE_L_OUT / 2),
+            (bout[0] + vx * AUBE_L_OUT / 2, bout[1] + vy * AUBE_L_OUT / 2),
+            (pied[0] + vx * AUBE_L_IN / 2, pied[1] + vy * AUBE_L_IN / 2)]
+
+
+def _carre(c):
+    return [(50 - c, 50 - c), (50 + c, 50 - c), (50 + c, 50 + c), (50 - c, 50 + c)]
 
 
 def formes():
-    """Rayons et palettes en polygones ; la jante et le moyeu sont des cercles."""
-    rayons = [_rect_radial(DECALAGE + k * 45, MOYEU_R - 1, JANTE_R, RAYON_E) for k in range(8)]
-    palettes = [_rect_radial(k * 45, PALETTE_IN, PALETTE_OUT, PALETTE_L, INCLINAISON) for k in range(8)]
-    return rayons, palettes
+    """Aubes, croix et moyeu en polygones pleins ; la jante est un anneau, le trou un carré."""
+    aubes = [_aube(k * 45) for k in range(8)]
+    r, h = JANTE_INT + 1, RAYON_L / 2         # les rayons mordent sur la jante
+    croix = [[(50 - h, 50 - r), (50 + h, 50 - r), (50 + h, 50 + r), (50 - h, 50 + r)],
+             [(50 - r, 50 - h), (50 + r, 50 - h), (50 + r, 50 + h), (50 - r, 50 + h)]]
+    return aubes + croix + [_carre(MOYEU)]
 
 
 def svg(fond=None):
-    rayons, palettes = formes()
     poly = lambda pts: '<polygon points="' + " ".join(f"{x:.2f},{y:.2f}" for x, y in pts) + '"/>'
+    ouverture = " ".join(f"{x:.2f},{y:.2f}" for x, y in _carre(TROU))
     corps = [f'<rect width="100" height="100" rx="22" fill="{fond}"/>'] if fond else []
-    corps.append(f'<g fill="{ROUGE}">')
-    corps += [poly(p) for p in palettes + rayons]
-    corps.append(f'<circle cx="50" cy="50" r="{MOYEU_R}"/></g>')
-    corps.append(f'<circle cx="50" cy="50" r="{JANTE_R}" fill="none" stroke="{ROUGE}" stroke-width="{JANTE_E}"/>')
+    # Le trou du moyeu est découpé (masque) : il laisse voir le fond, clair ou sombre.
+    corps.append('<mask id="trou"><rect width="100" height="100" fill="#fff"/>'
+                 f'<polygon points="{ouverture}" fill="#000"/></mask>')
+    corps.append(f'<g fill="{ROUGE}" mask="url(#trou)">')
+    corps += [poly(p) for p in formes()]
+    epaisseur = JANTE_EXT - JANTE_INT
+    corps.append(f'<circle cx="50" cy="50" r="{(JANTE_EXT + JANTE_INT) / 2}" fill="none" '
+                 f'stroke="{ROUGE}" stroke-width="{epaisseur}"/></g>')
     return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Roue de Mulhouse Roule">'
             + "".join(corps) + "</svg>\n")
 
@@ -70,15 +82,12 @@ def png(taille, echelle=1.0, arrondi=True):
         d.rectangle((0, 0, n, n), fill=BLANC)
     k = n / 100 * echelle
     p = lambda x, y: ((x - 50) * k + n / 2, (y - 50) * k + n / 2)
-    rayons, palettes = formes()
-    for forme in palettes + rayons:
-        d.polygon([p(x, y) for x, y in forme], fill=ROUGE)
     cx, cy = p(50, 50)
-    for r, remplir in ((JANTE_R + JANTE_E / 2, True), (JANTE_R - JANTE_E / 2, False)):
-        d.ellipse((cx - r * k, cy - r * k, cx + r * k, cy + r * k), fill=ROUGE if remplir else BLANC)
-    for forme in rayons:                          # les rayons recouvrent l'intérieur de la jante
+    for r, couleur in ((JANTE_EXT, ROUGE), (JANTE_INT, BLANC)):
+        d.ellipse((cx - r * k, cy - r * k, cx + r * k, cy + r * k), fill=couleur)
+    for forme in formes():
         d.polygon([p(x, y) for x, y in forme], fill=ROUGE)
-    d.ellipse((cx - MOYEU_R * k, cy - MOYEU_R * k, cx + MOYEU_R * k, cy + MOYEU_R * k), fill=ROUGE)
+    d.polygon([p(x, y) for x, y in _carre(TROU)], fill=BLANC)
     return img.resize((taille, taille), Image.LANCZOS)
 
 

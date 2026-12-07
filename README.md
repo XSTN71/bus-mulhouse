@@ -130,7 +130,7 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 
 `serveur.py` sert la carte seule. Pour voir aussi la vitrine : `python outils/assembler_site.py`, puis `python -m http.server -d _site`.
 
-[`outils/creer_identite.py`](outils/creer_identite.py) dessine la roue du logo et les icônes (Pillow). La roue s'inspire de la roue de moulin des armes de Mulhouse, sans reprendre le blason.
+[`outils/creer_identite.py`](outils/creer_identite.py) dessine la roue du logo et les icônes (Pillow). La roue est celle des armes de Mulhouse, redessinée d'après une gravure de 1849 (domaine public), sans l'écu.
 
 ## Données
 
