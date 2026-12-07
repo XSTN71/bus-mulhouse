@@ -97,6 +97,8 @@ La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle 
 
 La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr, data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
+Détail sur le site : [mentions légales et vie privée](https://mulhouseroule.fr/mentions-legales.html). Pour signaler une faille : [SECURITY.md](SECURITY.md).
+
 ## Fonctionnement
 
 Le site est entièrement statique, sans serveur applicatif.

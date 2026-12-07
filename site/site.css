@@ -111,6 +111,16 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
 /* Pied */
 .pied { border-top: 1px solid var(--bordure); padding-top: 24px; padding-bottom: 40px; color: var(--texte-discret); font-size: 0.92rem; }
 
+/* Page de texte : mentions légales */
+.texte-long { max-width: 760px; padding-top: 16px; padding-bottom: 48px; }
+.texte-long h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); }
+.texte-long h2 { color: var(--nuit); font-size: 1.35rem; margin-top: 1.8em; }
+.texte-long h3 { font-size: 1.08rem; margin-top: 1.4em; }
+.texte-long li { margin-bottom: 0.6em; }
+.tableau { width: 100%; border-collapse: collapse; margin: 0.5em 0 1em; font-size: 0.95rem; }
+.tableau th, .tableau td { text-align: left; padding: 8px 6px; overflow-wrap: anywhere; border-bottom: 1px solid var(--bordure); vertical-align: top; }
+.tableau th { color: var(--texte-discret); font-weight: 600; }
+
 @media (max-width: 820px) {
   .accroche { grid-template-columns: 1fr; padding-top: 16px; gap: 28px; }
   .grille, .bandes { grid-template-columns: 1fr; }
