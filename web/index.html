@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <!-- Origines autorisées. Un service ou une bibliothèque ajouté doit l'être aussi ici. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self';
-  script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/;
+  script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/ https://cloud.umami.is/script.js;
   style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/;
   img-src 'self' data: https://tile.openstreetmap.org https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/;
-  connect-src 'self' https://proxy.transport.data.gouv.fr https://data.mulhouse-alsace.fr https://gbfs.nextbike.net;
+  connect-src 'self' https://proxy.transport.data.gouv.fr https://data.mulhouse-alsace.fr https://gbfs.nextbike.net https://gateway.umami.is/api/send;
   object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mulhouse Roule</title>
@@ -17,6 +17,8 @@
 <link rel="icon" href="icones/icone-192.png">
 <link rel="apple-touch-icon" href="icones/icone-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous">
+<!-- Mesure d'audience Umami Cloud, sans cookie. Opposition : mentions-legales.html#mesure-audience. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="19c1552f-4ebc-4f0f-8f70-1750deb458d6" data-domains="mulhouseroule.fr,www.mulhouseroule.fr" data-do-not-track="true"></script>
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 </head>

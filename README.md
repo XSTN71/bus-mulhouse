@@ -105,9 +105,11 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 ## Vie privée
 
-La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle part. Le fond de carte chargé autour de vous indique toutefois à OpenStreetMap la zone consultée. Aucun compte, aucune mesure d'audience dans le code.
+La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle part. Le fond de carte chargé autour de vous indique toutefois à OpenStreetMap la zone consultée. Aucun compte, aucun cookie.
 
-La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa et SNCF), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
+Mesure d'audience : Umami Cloud (région UE), sans cookie, sur toutes les pages du domaine `mulhouseroule.fr` seulement (attribut `data-domains` : rien n'est envoyé en local ni depuis une copie du site). Le signal « Do Not Track » est respecté, et un bouton de la page [mentions légales](https://mulhouseroule.fr/mentions-legales.html#mesure-audience) arrête la mesure sur le navigateur (clé `umami.disabled` du stockage local).
+
+La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : Umami Cloud, GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa et SNCF), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
 Détail sur le site : [mentions légales et vie privée](https://mulhouseroule.fr/mentions-legales.html). Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
@@ -115,7 +117,7 @@ Détail sur le site : [mentions légales et vie privée](https://mulhouseroule.f
 
 Le site est entièrement statique, sans serveur applicatif.
 
-Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`integrity`). Une politique de sécurité en tête de `index.html` et `3d.html` liste les origines autorisées : un nouveau service ou une nouvelle version doit y figurer.
+Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`integrity`). Une politique de sécurité en tête de `index.html` et `3d.html` liste les origines autorisées : un nouveau service ou une nouvelle version doit y figurer. Exception : le script d'Umami (`cloud.umami.is/script.js`) n'a pas de version figée, donc pas d'empreinte ; la politique n'autorise que ce fichier et l'envoi vers `gateway.umami.is/api/send`, sur la carte comme sur la vitrine.
 
 1. [`construire.py`](construire.py) télécharge le GTFS Soléa et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier. Il télécharge aussi le GTFS SNCF et fabrique `web/data/trains.json`, au même format, sous licence ODbL. Sans les trains, la carte est publiée quand même.
 2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT de Soléa (toutes les 30 s), celui de la SNCF (toutes les 90 s, seulement si des trains sont affichés) et VéloCité (toutes les 60 s).

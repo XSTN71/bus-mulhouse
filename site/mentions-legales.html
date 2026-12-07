@@ -3,12 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self';
-  script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  script-src 'self' https://cloud.umami.is/script.js; connect-src 'self' https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mentions légales et vie privée – Mulhouse Roule</title>
 <meta name="description" content="Éditeur, hébergeur, données personnelles et services tiers de Mulhouse Roule.">
 <meta name="theme-color" content="#B3202A">
 <link rel="icon" href="roue.svg" type="image/svg+xml">
+<!-- Mesure d'audience Umami Cloud, sans cookie. Opposition : mentions-legales.html#mesure-audience. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="19c1552f-4ebc-4f0f-8f70-1750deb458d6" data-domains="mulhouseroule.fr,www.mulhouseroule.fr" data-do-not-track="true"></script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
@@ -43,7 +45,8 @@
     Elle peut s'écarter de la réalité. Les horaires sont fournis sans garantie : avant un trajet important, vérifiez-les auprès de Soléa.</p>
 
   <h2 id="vie-privee">Vie privée</h2>
-  <p>Le site n'a ni compte, ni cookie, ni publicité, ni mesure d'audience. L'éditeur ne reçoit aucune donnée sur les visiteurs.</p>
+  <p>Le site n'a ni compte, ni cookie, ni publicité. Il mesure sa fréquentation avec Umami, sans cookie
+    (voir <a href="#mesure-audience">Mesure d'audience</a>) : l'éditeur ne voit que des statistiques globales.</p>
 
   <h3>Ce qui reste sur votre appareil</h3>
   <ul>
@@ -56,17 +59,33 @@
     <li><strong>La copie hors ligne</strong> : une fois installée, la carte garde ses fichiers et les horaires sur l'appareil pour s'ouvrir sans réseau.</li>
   </ul>
 
+  <h3 id="mesure-audience">Mesure d'audience</h3>
+  <p>Pour savoir combien de personnes utilisent le site et quelles pages servent, chaque page appelle Umami Cloud,
+    service de la société américaine Umami Software, Inc. Les statistiques sont stockées dans sa région de données de l'Union européenne.</p>
+  <p>À chaque page vue, votre navigateur envoie l'adresse de la page, la page d'où vous venez, le type de navigateur,
+    de système et d'appareil, la taille de l'écran et la langue. Umami déduit de votre adresse IP un pays, une région et une ville approximatifs.
+    D'après Umami, l'adresse IP n'est pas enregistrée dans les statistiques, mais elle peut figurer dans ses journaux techniques et de sécurité.
+    Aucun cookie n'est déposé : les visites sont regroupées par une empreinte calculée à partir de l'adresse IP et du navigateur, renouvelée chaque mois.</p>
+  <p>Les statistiques sont conservées 6 mois. Elles servent seulement à mesurer la fréquentation et à améliorer la carte ;
+    elles ne sont ni vendues ni croisées avec d'autres données
+    (<a href="https://umami.is/privacy">politique de confidentialité d'Umami</a>).</p>
+  <p><strong>Vous pouvez refuser.</strong> Le bouton ci-dessous arrête la mesure sur ce navigateur, pour tout le site.
+    Un navigateur qui envoie le signal « Do Not Track », ou qui bloque les traceurs, n'est pas compté non plus.</p>
+  <p><button id="opposition" class="btn btn-contour" type="button" hidden>Ne plus compter mes visites</button>
+    <span id="opposition-etat" class="discret">Sans JavaScript, la mesure ne fonctionne pas : vos visites ne sont pas comptées.</span></p>
+
   <h3>Ce que voient l'hébergeur et les services tiers</h3>
   <p>Tout site reçoit l'adresse IP de son visiteur. GitHub enregistre celle des visiteurs de GitHub Pages pour des raisons de sécurité
     (<a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection">documentation de GitHub</a>).
     GitHub ne publie pas la durée de conservation de ce journal.
     Sa <a href="https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement">déclaration de confidentialité</a> s'applique.</p>
-  <p>Pour afficher la carte, votre navigateur interroge aussi directement les services ci-dessous.
+  <p>Votre navigateur interroge aussi directement les services ci-dessous.
     Chacun reçoit votre adresse IP, le type de navigateur et la page d'origine, et les traite selon sa propre politique.
-    La page d'accueil et cette page n'en appellent aucun.</p>
+    La page d'accueil et cette page n'appellent que la mesure d'audience.</p>
   <table class="tableau">
     <thead><tr><th>Service</th><th>Ce qu'il fournit</th><th>Pages</th></tr></thead>
     <tbody>
+      <tr><td>Umami Cloud</td><td>Mesure d'audience</td><td>Toutes</td></tr>
       <tr><td>OpenStreetMap</td><td>Fond de carte</td><td>Carte, 3D</td></tr>
       <tr><td>transport.data.gouv.fr</td><td>Retards en direct (Soléa, et SNCF si des trains sont affichés)</td><td>Carte, 3D</td></tr>
       <tr><td>data.mulhouse-alsace.fr (m2A)</td><td>Parkings, autopartage, recharge, arceaux</td><td>Carte, 3D</td></tr>
@@ -81,7 +100,8 @@
     Rien ne part tant que vous ne le touchez pas.</p>
 
   <h3>Vos droits</h3>
-  <p>L'éditeur ne détient aucune donnée personnelle sur vous : il n'a rien à vous communiquer ni à effacer.
+  <p>L'éditeur ne voit que des statistiques globales et ne peut pas relier une visite à une personne :
+    il n'a donc pas de données à votre nom à vous communiquer ni à effacer. Pour refuser la mesure d'audience, utilisez le bouton plus haut.
     Pour les journaux de connexion, adressez-vous au service concerné.
     Pour toute question : <a href="mailto:contact@mulhouseroule.fr">contact@mulhouseroule.fr</a>.
     Vous pouvez aussi saisir la <a href="https://www.cnil.fr/fr/plaintes">CNIL</a>.</p>
@@ -102,6 +122,7 @@
 <footer class="pied">
   <p><a href="./">Retour à l'accueil</a></p>
 </footer>
+<script src="opposition.js"></script>
 
 </body>
 </html>

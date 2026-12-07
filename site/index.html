@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self'; style-src 'self';
-  script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  script-src https://cloud.umami.is/script.js; connect-src 'self' https://gateway.umami.is/api/send; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mulhouse Roule</title>
 <meta name="description" content="Les bus, trams et trains de Mulhouse en direct sur une carte, en 2D et en 3D. Application gratuite, non officielle, au code public.">
@@ -13,6 +13,8 @@
 <meta property="og:image" content="https://mulhouseroule.fr/captures/carte.png">
 <link rel="icon" href="roue.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="carte/icones/icone-192.png">
+<!-- Mesure d'audience Umami Cloud, sans cookie. Opposition : mentions-legales.html#mesure-audience. -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="19c1552f-4ebc-4f0f-8f70-1750deb458d6" data-domains="mulhouseroule.fr,www.mulhouseroule.fr" data-do-not-track="true"></script>
 <link rel="stylesheet" href="site.css">
 </head>
 <body>
