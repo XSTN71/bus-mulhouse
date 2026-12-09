@@ -1,6 +1,6 @@
 # Mulhouse Roule
 
-Les bus, trams et trains de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, arceaux à vélo et arbres des rues**.
+Les bus, trams et trains de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, fontaines d'eau potable, arceaux à vélo et arbres des rues**.
 
 **➜ [Ouvrir la carte](https://mulhouseroule.fr/carte/)** · [Présentation](https://mulhouseroule.fr/)
 
@@ -16,12 +16,13 @@ Chaque service s'affiche d'une case à cocher dans le menu, et le choix est mém
 | **Parkings et P+Tram** | Capacité, gratuité, accès, site du parking | Ville de Mulhouse |
 | **Autopartage** | Emplacement, places réservées | Ville de Mulhouse |
 | **Recharge électrique** | Adresse, points de charge, puissance | Bornes Izivia de m2A |
+| **Fontaines d'eau potable** | Type (fontaine, bouche à boire, robinet, kiosque, fontaine estivale) et lieu | Ville de Mulhouse |
 | **Arceaux à vélo** (à partir du zoom 15) | Nombre et type | Ville de Mulhouse |
 | **Arbres** (à partir du zoom 16) | Pas de fiche : un cercle à la largeur de la couronne, un volume en 3D | Arbres d'alignement de la Ville de Mulhouse |
 
 Chaque fiche a son bouton **Y aller**. Sur la carte, le repère VéloCité affiche le nombre de vélos : vert, orange à 2 ou moins, rouge à zéro.
 
-Seul VéloCité est en temps réel. Si le service ne répond plus depuis 3 minutes, les stations restent affichées avec « ? » à la place du nombre. Pour les parkings, il s'agit de la capacité, **pas des places libres**.
+Seul VéloCité est en temps réel. Si le service ne répond plus depuis 3 minutes, les stations restent affichées avec « ? » à la place du nombre. Pour les parkings, il s'agit de la capacité, **pas des places libres**. Pour les fontaines, le fichier de la Ville ne dit pas si un point est en service, ni à quelle saison.
 
 <p>
   <img src="docs/services.png" width="300" alt="Menu avec les cinq services cochés, et leurs repères sur la carte">
@@ -101,7 +102,7 @@ Ce n'est pas une caméra embarquée : la position reste estimée d'après l'hora
 
 - Les heures affichées sont celles de Mulhouse, même sur un appareil réglé sur un autre fuseau.
 - Hors ligne : pas de temps réel, de VéloCité ni de vue 3D, et le fond de carte peut manquer.
-- Les horaires sont reconstruits chaque nuit. Leur période de validité, leur date de publication et leur date de récupération figurent en bas du menu. La fiche d'un parking, d'une station d'autopartage, d'une borne ou d'un arceau porte la date de ses données.
+- Les horaires sont reconstruits chaque nuit. Leur période de validité, leur date de publication et leur date de récupération figurent en bas du menu. La fiche d'un parking, d'une station d'autopartage, d'une fontaine, d'une borne ou d'un arceau porte la date de ses données.
 
 ## Vie privée
 
@@ -160,7 +161,7 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 |---|---|---|
 | [m2A / Soléa, GTFS](https://www.data.gouv.fr/datasets/offre-de-transport-solea-et-tram-train-en-format-gtfs-1) | Horaires, lignes, arrêts | Licence Ouverte 2.0 |
 | [Soléa, GTFS-RT](https://www.data.gouv.fr/datasets/fr-200052264-t0014-0000-1) via transport.data.gouv.fr | Retards | Licence Ouverte 2.0 |
-| [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, arceaux | Licence Ouverte 2.0 |
+| [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, fontaines, arceaux | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
 | [Ville de Mulhouse, arbres d'alignement](https://data.mulhouse-alsace.fr/explore/dataset/68224_arbres_alignement/) | Position et essence des arbres | Licence Ouverte 2.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; la Tour de l'Europe en 3D | © contributeurs OpenStreetMap, ODbL |

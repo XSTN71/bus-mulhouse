@@ -46,6 +46,7 @@ aside h3.groupe { cursor: pointer; }
 .poi.parkings { --teinte: var(--primaire); }
 .poi.autopartage { --teinte: var(--accent); }
 .poi.recharge { --teinte: var(--alerte); }
+.poi.fontaines { --teinte: var(--primaire); }
 .poi.arceaux { --teinte: var(--texte-discret); }
 .poi.velocite { --teinte: var(--succes); }
 .poi.velocite.peu { --teinte: var(--alerte); }

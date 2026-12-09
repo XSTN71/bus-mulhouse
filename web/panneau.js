@@ -120,6 +120,7 @@ const COUCHES = {
   parkings:    { titre: "Parkings et P+Tram", symbole: "P" },
   autopartage: { titre: "Autopartage", symbole: "A" },
   recharge:    { titre: "Recharge électrique", symbole: "⚡" },
+  fontaines:   { titre: "Fontaines d'eau potable", symbole: "F" },
   arceaux:     { titre: "Arceaux vélo (zoom 15)", symbole: "•", zoomMini: 15 },
   arbres:      { titre: "Arbres de la Ville (zoom 16)", symbole: "", zoomMini: 16 }
 };

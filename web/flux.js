@@ -103,6 +103,11 @@ const JEUX = {
       [`${propre(f.adresse)}, ${propre(f.com_nom)}`, points && `${points} points de charge`, propre(f.puissance)],
       { symbole: "⚡" });
   }],
+  fontaines: ["68224_borne-fontaine-deau-potable_mulhouse", f => {
+    // Le fichier distingue cinq types, sans dire si le point est en service ni à quelle saison.
+    const types = { normale: "Fontaine", Bouche_a_Boire: "Bouche à boire", robinet: "Robinet", kiosque: "Kiosque", estivale: "Fontaine estivale" };
+    return point(f, `${types[propre(f.type)] ?? "Point d'eau"} d'eau potable`, [propre(f.localisati)], { symbole: "F" });
+  }],
   arceaux: ["68224_arceau_velo_mulhouse", f => {
     const nombre = propre(f.nombre);
     return point(f, "Arceaux à vélo", [nombre && `${nombre} arceau(x)`, propre(f.type)]);
