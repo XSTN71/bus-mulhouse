@@ -15,6 +15,8 @@ aside { width: 270px; overflow-y: auto; background: var(--surface); border-right
 aside h3 { margin-top: var(--esp-l); }
 aside h3.groupe { cursor: pointer; }
 #fermer { display: none; }
+/* Passage 2D / 3D : un lien habillé en bouton, en tête du menu (à côté de « Fermer » sur téléphone). */
+a.bouton-vue { display: inline-block; text-decoration: none; margin: var(--esp-s) 0 var(--esp-m); }
 #plan { flex: 1; min-width: 0; }
 
 .boutons, .puces { display: flex; flex-wrap: wrap; gap: var(--esp-s); }
@@ -65,6 +67,7 @@ aside h3.groupe { cursor: pointer; }
 /* Doigts : cibles plus grandes. */
 @media (pointer: coarse) {
   button { min-height: 44px; }
+  a.bouton-vue { padding: 11px 16px; }
   .puce { min-width: 48px; }
   .puces, .boutons { gap: var(--esp-m); }
   .couche { padding: var(--esp-m) 0; }
