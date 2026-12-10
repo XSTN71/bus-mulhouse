@@ -322,6 +322,15 @@ function toucher(e) {
 // --- Position -----------------------------------------------------------------
 let repereMoi;
 
+// Avec le relief, un déplacement sans animation laisse la caméra à l'altitude 0 : sous le terrain
+// (Mulhouse est vers 480 m, hauteurs doublées), l'image reste fausse jusqu'au prochain zoom.
+// On la recale sur le sol au centre. Sans tuile d'altitude reçue, on n'y touche pas.
+function recalerAltitude() {
+  if (!plan.getTerrain()) return;
+  const sol = plan.queryTerrainElevation(plan.getCenter());
+  if (sol != null) plan.jumpTo({ elevation: sol });
+}
+
 // Cercle de précision, en mètres, sous forme de polygone.
 function cercle([lat, lon], rayon) {
   const bord = Array.from({ length: 49 }, (_, i) => {
@@ -360,6 +369,7 @@ const carte = {
     }
     repereMoi.setLngLat(versGeo(ou));
     plan.easeTo({ center: versGeo(ou), zoom: 16, offset: [0, -couvert / 2], duration: 0 });
+    recalerAltitude();
   },
 
   // Véhicule suivi : au centre de la partie visible. Pas pendant un geste ou une animation en cours.
@@ -367,6 +377,7 @@ const carte = {
     if (plan.isMoving()) return;
     plan.easeTo({ center: versGeo(point), zoom: debut ? Math.max(plan.getZoom(), 15.5) : plan.getZoom(),
                   offset: [0, -couvert / 2], duration: debut ? 600 : 0 });
+    if (!debut) recalerAltitude();   // l'animation du début règle l'altitude elle-même
   },
 
   fermerFiches: () => document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click()),
