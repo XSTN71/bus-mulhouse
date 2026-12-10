@@ -24,9 +24,11 @@ const variable = nom => getComputedStyle(document.documentElement).getPropertyVa
 const collection = features => ({ type: "FeatureCollection", features });
 const pointGeo = (lat, lon, properties) => ({ type: "Feature", properties, geometry: { type: "Point", coordinates: [lon, lat] } });
 
+const depart = vueGardee();   // vue laissée par la 2D (sans inclinaison), ou par cette page avant un rechargement
 const plan = new maplibregl.Map({
   container: "plan3d",
-  center: CENTRE, zoom: 16, pitch: INCLINAISON, bearing: -20, maxPitch: 70,
+  center: depart ? [depart.lon, depart.lat] : CENTRE, zoom: depart ? depart.zoom - 1 : 16,
+  pitch: depart?.pitch ?? INCLINAISON, bearing: depart?.bearing ?? -20, maxPitch: 70,
   attributionControl: { compact: true },
   style: {
     version: 8,
@@ -333,6 +335,13 @@ function cercle([lat, lon], rayon) {
 const carte = {
   zoom: () => plan.getZoom() + 1,   // à zoom égal, MapLibre est d'un cran plus près que Leaflet
 
+  vue() {
+    // Au volant, la caméra est provisoire : on garde celle d'avant.
+    const { center, zoom, pitch, bearing } = conduite?.camera ??
+      { center: plan.getCenter(), zoom: plan.getZoom(), pitch: plan.getPitch(), bearing: plan.getBearing() };
+    return { lat: center.lat, lon: center.lng, zoom: zoom + 1, pitch, bearing };
+  },
+
   redessiner() {
     const r = reseauVisible();
     plan.getSource("lignes").setData(r.lignes);
@@ -436,12 +445,16 @@ async function demarrer() {
   plan.on("mouseleave", "arrets", () => plan.getCanvas().style.cursor = "");
 
   $("opacite").oninput = () => ["immeubles", "tours"].forEach(id => plan.setPaintProperty(id, "fill-extrusion-opacity", $("opacite").value / 100));
+  const montrerAplat = aplat => {
+    $("aplat").setAttribute("aria-pressed", aplat);
+    $("aplat").textContent = aplat ? "Vue inclinée" : "Vue à plat";
+  };
+  montrerAplat(plan.getPitch() <= 5);   // vue reprise à plat
   $("aplat").onclick = () => {
     const aplat = plan.getPitch() > 5;
     mesurer("vue", { vue: aplat ? "a-plat" : "inclinee" });
     plan.easeTo({ pitch: aplat ? 0 : INCLINAISON, bearing: aplat ? 0 : -20 });
-    $("aplat").setAttribute("aria-pressed", aplat);
-    $("aplat").textContent = aplat ? "Vue inclinée" : "Vue à plat";
+    montrerAplat(aplat);
   };
   $("relief").onclick = () => {
     const oui = $("relief").getAttribute("aria-pressed") !== "true";

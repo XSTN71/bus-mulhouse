@@ -8,10 +8,11 @@ if (!window.L) {
   throw new Error("Leaflet absent");
 }
 
+const depart = vueGardee();   // vue laissée par la 3D, ou par cette page avant un rechargement
 const plan = L.map("plan", {
   preferCanvas: true,
   renderer: L.canvas({ tolerance: TACTILE ? 10 : 2 })   // arrêts plus faciles à toucher
-}).setView([47.7495, 7.335], 13);
+}).setView(depart ? [depart.lat, depart.lon] : [47.7495, 7.335], depart ? Math.round(depart.zoom) : 13);
 // Leaflet dessine les boutons de zoom au-dessus des fiches : une fiche large
 // (gare) passait dessous. On recadre la carte pour l'ouvrir sous les boutons.
 const zoom = plan.zoomControl.getContainer();
@@ -151,6 +152,11 @@ function groupeArbres() {
 // --- Ce que le panneau attend de la carte --------------------------------------------
 const carte = {
   zoom: () => plan.getZoom(),
+
+  vue() {
+    const { lat, lng } = plan.getCenter();
+    return { lat, lon: lng, zoom: plan.getZoom() };
+  },
 
   redessiner() {
     dessinerReseau();

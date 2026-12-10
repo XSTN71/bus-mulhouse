@@ -51,7 +51,7 @@ Les tram-trains restent ceux de Soléa. Les cars TER ne sont pas montrés. Le GT
 
 **➜ [Ouvrir la vue 3D](https://mulhouseroule.fr/carte/3d.html)**, ou « Voir la carte en 3D » dans le menu.
 
-Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes restent visibles à travers. Un curseur règle l'opacité, « Vue à plat » revient en vue de dessus. On y retrouve les véhicules, les arrêts, les services, « Autour de moi » et les mêmes préférences que sur la carte 2D.
+Les immeubles apparaissent à leur hauteur, semi-transparents : les lignes restent visibles à travers. Un curseur règle l'opacité, « Vue à plat » revient en vue de dessus. On y retrouve les véhicules, les arrêts, les services, « Autour de moi » et les mêmes préférences que sur la carte 2D. Passer de la carte à la 3D, ou l'inverse, garde le lieu, le zoom et le véhicule suivi ; la 3D retrouve aussi son inclinaison et son orientation.
 
 <p>
   <img src="docs/vue3d.png" width="300" alt="Centre de Mulhouse en 3D, immeubles semi-transparents, lignes et véhicules">

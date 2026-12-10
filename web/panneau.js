@@ -39,6 +39,29 @@ function mesurer(nom, donnees) {
   else addEventListener("load", envoyer, { once: true });
 }
 
+// --- Passage 2D ↔ 3D -------------------------------------------------------------
+// La vue quittée sert de départ à l'autre carte, et à la même après un rechargement.
+// Gardée dans l'onglet (sessionStorage), jamais dans l'adresse : l'adresse des pages part dans la mesure d'audience.
+// carte.vue() rend { lat, lon, zoom } (zoom à l'échelle de Leaflet), plus pitch et bearing en 3D.
+// Le véhicule suivi passe aussi, avec l'état du centrage.
+function garderVue() {
+  // La 2D n'a ni inclinaison ni orientation : celles de la 3D restent pour le retour en 3D.
+  const { pitch, bearing } = vueGardee() ?? {};
+  const vehicule = suivi && { cle: suivi.cle, centrer: suivi.centrer };
+  try { sessionStorage.setItem("vue", JSON.stringify({ pitch, bearing, ...carte.vue(), suivi: vehicule })); } catch { /* stockage indisponible ou carte pas prête */ }
+}
+
+function vueGardee() {
+  try {
+    const v = JSON.parse(sessionStorage.getItem("vue"));
+    return [v?.lat, v?.lon, v?.zoom].every(Number.isFinite) ? v : null;
+  } catch { return null; }
+}
+
+// « pagehide » couvre le lien, le retour et le rechargement ; « hidden » un téléphone qui ferme l'onglet sans prévenir.
+addEventListener("pagehide", garderVue);
+document.addEventListener("visibilitychange", () => { if (document.hidden) garderVue(); });
+
 let finPanneau = null;
 
 function ouvrirPanneau(ouvert) {
@@ -113,15 +136,24 @@ let suivi = null;   // { cle, centrer, debut, html }
 
 const boutonSuivre = c => `<button class="btn-primaire" data-suivre="${esc(c.cle)}">Suivre</button>`;
 
-function suivre(cle) {
+// repris : suivi venu de l'autre carte, { cle, centrer }.
+function suivre(cle, repris = null) {
   const c = actives.find(x => x.cle === cle);
   if (!c) return;
-  mesurer("suivi", { groupe: D.lignes[c.p.l].groupe });
-  suivi = { cle, centrer: true, debut: true, html: "" };
+  if (!repris) mesurer("suivi", { groupe: D.lignes[c.p.l].groupe });   // une reprise n'est pas un nouveau suivi
+  // Repris sans centrage : la personne regardait ailleurs, on ne la ramène pas.
+  suivi = { cle, centrer: repris?.centrer ?? true, debut: true, html: "" };
   carte.fermerFiches();
   ouvrirPanneau(true);
   $("panneau").scrollTop = 0;
   animer();
+}
+
+// Suivi en cours sur l'autre carte (ou avant un rechargement) : il continue ici, si le véhicule roule encore.
+function reprendreSuivi() {
+  const ancien = vueGardee()?.suivi;
+  if (!ancien || !vehiculesEnCours(Date.now() / 1000, visibles).liste.some(x => x.c.cle === ancien.cle)) return;
+  suivre(ancien.cle, ancien);
 }
 
 function arreterSuivi() {
@@ -347,6 +379,7 @@ function afficherValidite() {
 
 // Boutons et rafraîchissements du panneau, une fois la carte prête.
 function brancherPanneau() {
+  reprendreSuivi();
   $("ici").disabled = false;
   $("ici").onclick = autourDeMoi;
   $("menu").onclick = () => {
