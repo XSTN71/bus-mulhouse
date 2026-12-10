@@ -197,6 +197,13 @@ const carte = {
 
   fermerFiches: () => plan.closePopup(),
 
+  montrerVehicule(cle) {
+    const v = vehicules.get(cle);
+    if (!v) return;
+    plan.setView(v.marqueur.getLatLng(), Math.max(plan.getZoom(), 16), { animate: false });
+    v.marqueur.openPopup();
+  },
+
   montrerStation(a) {
     const [lat, lon] = D.arrets[a];
     // Sans animation : pendant un zoom animé, Leaflet ne décale pas la carte pour montrer toute la fiche.

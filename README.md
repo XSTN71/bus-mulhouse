@@ -32,6 +32,8 @@ Seul VéloCité est en temps réel. Si le service ne répond plus depuis 3 minut
 
 Toucher un véhicule, puis « Suivre » : la carte le garde au centre et le menu liste ses arrêts suivants, avec l'heure et le temps qu'il reste pour y arriver. Déplacer la carte ou ouvrir une autre fiche lâche le véhicule ; « Recentrer » le reprend. Les heures sont celles de l'horaire, corrigées du retard annoncé quand il est connu : ce n'est pas une position GPS. Pour un train, la liste s'arrête à la gare qui suit l'agglomération.
 
+Le champ de recherche en tête du menu trouve un arrêt par son nom, sans tenir compte des accents ni des majuscules, et un véhicule en circulation par sa ligne (« 2 », « tram 1 », « C5 »), son numéro de train ou sa direction. Choisir un résultat zoome dessus et ouvre sa fiche. Seuls les véhicules des lignes affichées sont proposés.
+
 <p>
   <img src="docs/carte.png" width="300" alt="Carte des lignes, des arrêts et des véhicules au centre de Mulhouse">
   <img src="docs/arret.png" width="300" alt="Prochains départs à l'arrêt Gare Centrale, avec le bouton « Y aller »">

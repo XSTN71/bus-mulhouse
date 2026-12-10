@@ -213,6 +213,90 @@ function suivreVehicule(liste, t) {
   if (html !== suivi.html) $("suivi").innerHTML = suivi.html = html;
 }
 
+// --- Recherche d'un arrêt ou d'un véhicule ---------------------------------------
+// Sans accents ni majuscules : « gare centrale » trouve « GARE CENTRALE », « eglise » trouve « Église ».
+const normaliser = s => String(s).normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, " ").trim();
+
+let nomsArrets = [];   // [{ a, nom }] : un arrêt par nom, sauf homonymes éloignés
+
+function preparerRecherche() {
+  const desservis = [...new Set(D.parcours.flatMap(p => p.a))];
+  nomsArrets = [];
+  for (const a of desservis) {
+    const nom = D.arrets[a][2];
+    if (!nomsArrets.some(x => D.arrets[x.a][2] === nom && metres(D.arrets[x.a], D.arrets[a]) < 500)) {
+      nomsArrets.push({ a, nom: normaliser(nom) });
+    }
+  }
+}
+
+function chercher(texte) {
+  // « ligne 2 », « tram 1 », « bus C5 » : le mot devant ne compte pas.
+  const q = normaliser(texte).replace(/^(ligne|tram|bus|train) /, "");
+  if (!q) return [];
+  // Le nom exact d'abord, puis ceux qui commencent par le texte, puis les plus proches du centre de la carte :
+  // « gare » donne la gare de Mulhouse avant celle de Bantzenheim.
+  const { lat, lon } = carte.vue(), centre = [lat, lon];
+  const rang = x => [x.nom !== q, !x.nom.startsWith(q), metres(centre, D.arrets[x.a])];
+  const avant = (x, y) => { const [a, b] = [rang(x), rang(y)]; return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; };
+  const arrets = q.length < 2 ? [] : nomsArrets
+    .filter(x => x.nom.includes(q))
+    .sort(avant)
+    .slice(0, 8)
+    .map(x => ({ type: "arret", a: x.a }));
+  // Véhicules des lignes affichées : par ligne, par numéro de train, ou par direction.
+  const { liste } = vehiculesEnCours(Date.now() / 1000, visibles);
+  // « 2 » cherche la ligne 2, pas les 200 à 217 ; « C5 » trouve C5a et C5b.
+  const exacte = D.lignes.some(l => normaliser(l.nom) === q);
+  const vehicules = liste
+    .filter(e => (exacte ? normaliser(e.ligne.nom) === q : normaliser(e.ligne.nom).startsWith(q)) || (e.c.numero && normaliser(e.c.numero).startsWith(q)) ||
+                 (q.length >= 3 && normaliser(e.c.p.dir).includes(q)))
+    .sort((x, y) => x.ligne.nom.localeCompare(y.ligne.nom, "fr", { numeric: true }) || x.c.p.dir.localeCompare(y.c.p.dir, "fr"))
+    .slice(0, 8)
+    .map(e => ({ type: "vehicule", e }));
+  return [...arrets, ...vehicules];
+}
+
+function afficherResultats() {
+  const zone = $("resultats"), texte = $("recherche").value;
+  const trouves = chercher(texte);
+  zone.resultats = trouves;
+  if (!normaliser(texte)) { zone.innerHTML = ""; return; }
+  zone.innerHTML = trouves.length
+    ? trouves.map((r, k) => r.type === "arret"
+        ? `<button class="resultat" data-r="${k}">${esc(D.arrets[r.a][2])} <span class="discret">${gare(r.a) ? "gare" : "arrêt"}</span></button>`
+        : `<button class="resultat" data-r="${k}">${nomCourse(r.e.c)} → ${esc(r.e.c.p.dir)} ` +
+          `<span class="discret">prochain arrêt ${esc(D.arrets[r.e.c.p.a[r.e.pos.suivant]][2])}</span></button>`).join("")
+    : '<p class="discret">Aucun arrêt ni véhicule en circulation sur les lignes affichées.</p>';
+}
+
+function choisirResultat(r) {
+  if (!r) return;
+  mesurer("recherche", { type: r.type });   // le type seulement, jamais le texte cherché
+  lacherCentre();
+  $("resultats").innerHTML = "";
+  $("recherche").blur();   // ferme le clavier du téléphone
+  ouvrirPanneau(false);
+  if (r.type === "arret") carte.montrerStation(r.a);
+  else carte.montrerVehicule(r.e.c.cle);
+}
+
+function brancherRecherche() {
+  preparerRecherche();
+  const champ = $("recherche");
+  champ.disabled = false;
+  champ.oninput = afficherResultats;
+  champ.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); choisirResultat($("resultats").resultats?.[0]); }
+    if (e.key === "Escape") { champ.value = ""; afficherResultats(); }
+  };
+  $("resultats").onclick = e => {
+    const b = e.target.closest("[data-r]");
+    if (b) choisirResultat($("resultats").resultats[+b.dataset.r]);
+  };
+}
+
 // Fiches d'arrêt ouvertes : les départs passés s'en vont, les retards se mettent à jour.
 function actualiserFiches() {
   if (document.hidden) return;
@@ -379,6 +463,7 @@ function afficherValidite() {
 
 // Boutons et rafraîchissements du panneau, une fois la carte prête.
 function brancherPanneau() {
+  brancherRecherche();
   reprendreSuivi();
   $("ici").disabled = false;
   $("ici").onclick = autourDeMoi;

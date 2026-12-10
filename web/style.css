@@ -34,6 +34,10 @@ a.bouton-vue { display: inline-block; text-decoration: none; margin: var(--esp-s
 .passage { margin-top: 2px; }
 .passage.supprime s { opacity: .65; }
 
+/* Recherche d'un arrêt ou d'un véhicule. */
+#recherche { width: 100%; box-sizing: border-box; margin-bottom: var(--esp-s); }
+.resultat { display: block; width: 100%; text-align: left; margin-top: var(--esp-xs); }
+
 /* Suivi d'un véhicule : arrêts suivants, heure à gauche, délai à droite. */
 #suivi ol { list-style: none; margin: var(--esp-s) 0; padding: 0; }
 #suivi li { display: flex; gap: var(--esp-m); padding: 3px 0; border-bottom: 1px solid var(--bordure); }
@@ -68,6 +72,7 @@ a.bouton-vue { display: inline-block; text-decoration: none; margin: var(--esp-s
 @media (pointer: coarse) {
   button { min-height: 44px; }
   a.bouton-vue { padding: 11px 16px; }
+  #recherche { font-size: 16px; padding: 10px; }   /* sous 16 px, l'iPhone zoome sur le champ */
   .puce { min-width: 48px; }
   .puces, .boutons { gap: var(--esp-m); }
   .couche { padding: var(--esp-m) 0; }

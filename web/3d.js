@@ -382,6 +382,13 @@ const carte = {
 
   fermerFiches: () => document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click()),
 
+  montrerVehicule(cle) {
+    const v = vehicules.get(cle);
+    if (!v) return;
+    plan.easeTo({ center: v.marqueur.getLngLat(), zoom: Math.max(plan.getZoom(), 15.5) });
+    if (!v.bulle.isOpen()) v.marqueur.togglePopup();
+  },
+
   montrerStation(a) {
     const ou = versGeo(D.arrets[a]);
     plan.easeTo({ center: ou, zoom: 16.5 });
