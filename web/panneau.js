@@ -74,6 +74,7 @@ function afficherProches() {
     '<p class="discret">Distances à vol d\'oiseau.</p>';
   zone.querySelectorAll("[data-k]").forEach(b => b.onclick = () => {
     mesurer("autour-de-moi-arret", { rang: +b.dataset.k + 1 });
+    lacherCentre();
     ouvrirPanneau(false);
     carte.montrerStation(proches[+b.dataset.k].a);
   });
@@ -93,6 +94,7 @@ function autourDeMoi() {
     mesurer("autour-de-moi", { resultat: "ok" });
     bouton.disabled = false;
     ici = [p.coords.latitude, p.coords.longitude];
+    lacherCentre();
     proches = stationsProches(ici, 5);
     afficherProches();
     ouvrirPanneau(true);
@@ -102,6 +104,81 @@ function autourDeMoi() {
   }, e => e.code === 1 ? echec("Position refusée : autorisez la localisation pour ce site.", "refusee")
                      : echec("Position introuvable.", "introuvable"),
   { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+}
+
+// --- Suivre un véhicule ---------------------------------------------------------
+// La carte garde le véhicule au centre ; le panneau liste ses arrêts suivants. Toucher ou déplacer
+// la carte lâche le centrage, « Recentrer » le reprend. Chaque page appelle suivreVehicule() à chaque image.
+let suivi = null;   // { cle, centrer, debut, html }
+
+const boutonSuivre = c => `<button class="btn-primaire" data-suivre="${esc(c.cle)}">Suivre</button>`;
+
+function suivre(cle) {
+  const c = actives.find(x => x.cle === cle);
+  if (!c) return;
+  mesurer("suivi", { groupe: D.lignes[c.p.l].groupe });
+  suivi = { cle, centrer: true, debut: true, html: "" };
+  carte.fermerFiches();
+  ouvrirPanneau(true);
+  $("panneau").scrollTop = 0;
+  animer();
+}
+
+function arreterSuivi() {
+  suivi = null;
+  $("suivi").innerHTML = "";
+}
+
+// Ce que la personne fait sur la carte passe avant le centrage.
+function lacherCentre() {
+  if (suivi?.centrer) suivi.centrer = false;
+}
+
+function delai(sec) {
+  const m = Math.floor(sec / 60);
+  if (m < 1) return "moins d'1 min";
+  return m < 60 ? `dans ${m} min` : `dans ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`;
+}
+
+function listeSuivi({ c, h, pos }, t) {
+  const n = c.p.a.length, lignes = [];
+  for (let i = pos.suivant; i < n; i++) {
+    const nom = esc(D.arrets[c.p.a[i]][2]);
+    if (h.saute[i]) {
+      lignes.push(`<li class="supprime"><span class="heure"><s>${hhmm(h.arr[i])}</s></span><span><s>${nom}</s> <span class="erreur">non desservi</span></span></li>`);
+      continue;
+    }
+    const quand = h.arr[i] <= t ? "à l'arrêt" : delai(h.arr[i] - t);
+    lignes.push(`<li><span class="heure">${hhmm(h.arr[i])}</span><span>${nom}</span><span class="discret">${quand}</span></li>`);
+  }
+  // Un train est coupé à la gare qui suit la zone : son vrai terminus est plus loin.
+  const dernier = D.arrets[c.p.a[n - 1]][2];
+  const suite = c.p.train && dernier !== c.p.dir ? `<p class="discret">La liste s'arrête à ${esc(dernier)}. Le train continue jusqu'à ${esc(c.p.dir)}.</p>` : "";
+  return `<ol>${lignes.join("")}</ol>${suite}`;
+}
+
+function suivreVehicule(liste, t) {
+  if (!suivi) return;
+  const e = liste.find(x => x.c.cle === suivi.cle);
+  let html;
+  if (!e) {
+    html = '<h3>Suivi</h3><p>Ce véhicule n\'est plus sur la carte : course terminée, annulée ou ligne masquée.</p>' +
+      '<div class="boutons"><button data-suivi="arreter">Fermer</button></div>';
+  } else {
+    const etat = e.h.direct ? `Avec le retard annoncé : ${texteRetard(e.h.retard[e.pos.suivant])}` : "Horaire théorique, sans retard connu";
+    // Les boutons avant la liste : une ligne de bus a parfois plus de 30 arrêts.
+    html = `<h3>Suivi ${nomCourse(e.c)} → ${esc(e.c.p.dir)}</h3><p class="discret">${etat}. Heures estimées, pas de GPS.</p>` +
+      '<div class="boutons">' + (suivi.centrer ? "" : '<button class="btn-primaire" data-suivi="recentrer">Recentrer</button>') +
+      '<button data-suivi="arreter">Arrêter le suivi</button></div>' + listeSuivi(e, t);
+    if (suivi.centrer) {
+      // En portrait le panneau couvre le bas : on centre sur la partie visible.
+      const couvert = ETROIT.matches && !BAS.matches && document.body.classList.contains("panneau-ouvert") ? $("panneau").offsetHeight : 0;
+      carte.centrer(e.pos.point, couvert, suivi.debut);
+      suivi.debut = false;
+    }
+  }
+  // Récrire seulement si le texte change : sinon les boutons disparaissent sous le doigt.
+  if (html !== suivi.html) $("suivi").innerHTML = suivi.html = html;
 }
 
 // Fiches d'arrêt ouvertes : les départs passés s'en vont, les retards se mettent à jour.
@@ -281,6 +358,12 @@ function brancherPanneau() {
   ETROIT.addEventListener("change", () => ouvrirPanneau(false));
   // Lien « Y aller » des fiches, créé à la volée : un seul écouteur pour toutes.
   document.addEventListener("click", e => { if (e.target.closest(".y-aller")) mesurer("y-aller"); });
+  document.addEventListener("click", e => {
+    const vehicule = e.target.closest("[data-suivre]"), action = e.target.closest("[data-suivi]")?.dataset.suivi;
+    if (vehicule) suivre(vehicule.dataset.suivre);
+    else if (action === "arreter") arreterSuivi();
+    else if (action === "recentrer" && suivi) { suivi.centrer = true; animer(); }
+  });
   addEventListener("appinstalled", () => mesurer("appli-installee"));
   if (matchMedia("(display-mode: standalone)").matches) mesurer("lancement-appli");
   setInterval(() => { if (!document.hidden) afficherProches(); }, 30000);

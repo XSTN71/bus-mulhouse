@@ -32,6 +32,15 @@ aside h3.groupe { cursor: pointer; }
 .passage { margin-top: 2px; }
 .passage.supprime s { opacity: .65; }
 
+/* Suivi d'un véhicule : arrêts suivants, heure à gauche, délai à droite. */
+#suivi ol { list-style: none; margin: var(--esp-s) 0; padding: 0; }
+#suivi li { display: flex; gap: var(--esp-m); padding: 3px 0; border-bottom: 1px solid var(--bordure); }
+#suivi li > :nth-child(2) { flex: 1; }
+#suivi .heure { font-variant-numeric: tabular-nums; }
+#suivi li .discret { white-space: nowrap; }
+.actions-fiche { display: flex; flex-wrap: wrap; gap: var(--esp-m); margin-top: var(--esp-m); }
+.vehicule.suivi div { outline: 3px solid var(--accent); outline-offset: 2px; }
+
 .station { width: 100%; text-align: left; font-weight: 600; margin-top: var(--esp-m); }
 
 /* Le sélecteur doit l'emporter sur la couleur des liens de Leaflet. */

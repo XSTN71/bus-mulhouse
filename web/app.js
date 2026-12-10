@@ -1,6 +1,7 @@
 "use strict";
 // Carte 2D (Leaflet). Le calcul est dans horaires.js, le panneau dans panneau.js.
 const vehicules = new Map();
+let enZoom = false;
 
 if (!window.L) {
   panne("La carte n'a pas pu se charger. Vérifiez le réseau.");
@@ -58,9 +59,12 @@ function animer() {
       }));
     }
     v.marqueur.setLatLng(pos.point);
-
-    v.marqueur.setPopupContent(ficheVehicule(ligne, c, h, pos));
+    v.marqueur.getElement()?.classList.toggle("suivi", suivi?.cle === c.cle);
+    // Récrire seulement si le texte change : sinon le bouton disparaît sous le doigt.
+    const fiche = ficheVehicule(ligne, c, h, pos) + `<div class="actions-fiche">${boutonSuivre(c)}</div>`;
+    if (v.fiche !== fiche) v.marqueur.setPopupContent(v.fiche = fiche);
   }
+  suivreVehicule(liste, t);
 
   for (const [cle, v] of vehicules) {
     if (!vus.has(cle)) { coucheVehicules.removeLayer(v.marqueur); vehicules.delete(cle); }
@@ -178,6 +182,15 @@ const carte = {
     plan.setView(plan.unproject(plan.project(point, 16).add([0, couvert / 2]), 16), 16, { animate: false });
   },
 
+  // Véhicule suivi : au centre de la partie visible, sans animation (il avance par sauts d'une seconde).
+  centrer(point, couvert, debut) {
+    if (enZoom) return;   // ne pas couper un zoom en cours
+    const z = debut ? Math.max(plan.getZoom(), 15) : plan.getZoom();
+    plan.setView(plan.unproject(plan.project(point, z).add([0, couvert / 2]), z), z, { animate: false });
+  },
+
+  fermerFiches: () => plan.closePopup(),
+
   montrerStation(a) {
     const [lat, lon] = D.arrets[a];
     // Sans animation : pendant un zoom animé, Leaflet ne décale pas la carte pour montrer toute la fiche.
@@ -203,6 +216,11 @@ async function demarrer() {
   brancherPanneau();
   plan.on("click", () => { if (ETROIT.matches) ouvrirPanneau(false); });
   plan.on("popupopen", e => e.popup.once("remove", guetterFermeture(() => plan.closePopup(e.popup))));
+  // Déplacer la carte ou ouvrir une autre fiche lâche le véhicule suivi.
+  plan.on("dragstart", lacherCentre);
+  plan.on("popupopen", () => { if (suivi && !vehicules.get(suivi.cle)?.marqueur.isPopupOpen()) lacherCentre(); });
+  plan.on("zoomstart", () => enZoom = true);
+  plan.on("zoomend", () => enZoom = false);
   ETROIT.addEventListener("change", () => plan.invalidateSize());
 
   const actualiser = async () => { await rafraichirRetards(); animer(); };

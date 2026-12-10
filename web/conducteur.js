@@ -14,7 +14,7 @@ const CIEL = { "sky-color": "#8EC1EE", "horizon-color": "#E8F0F6", "fog-color": 
 let conduite = null;   // trajet en cours, ou null
 
 const boutonConduire = c => D.traces[c.p.t].droit ? "" :   // tracé inconnu : la caméra traverserait les maisons
-  `<br><button class="btn-accent conduire" data-conduire="${esc(c.cle)}">Place du conducteur</button>`;
+  `<button class="btn-accent conduire" data-conduire="${esc(c.cle)}">Place du conducteur</button>`;
 
 // --- Géométrie ------------------------------------------------------------------
 // Point [longitude, latitude] à la distance s, lissé : certains tracés font des zigzags.
@@ -150,6 +150,7 @@ function prendrePlace(cle) {
   document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click());
   ouvrirPanneau(false);
   mesurer("conduite", { groupe: ligne.groupe });
+  arreterSuivi();   // la caméra suit déjà le véhicule, à sa façon
   conduite = { c, ligne, trace, s: null, cap: null, vitesse: 1, horloge: Date.now() / 1000, avant: performance.now(),
                debut: performance.now(),
                voisinsA: 0, texteA: 0, arbresS: null, points: traceLisse(trace),

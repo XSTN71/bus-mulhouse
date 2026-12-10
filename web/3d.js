@@ -55,8 +55,10 @@ function suivreFiche(bulle) {
   bulle.on("open", () => bulle.once("close", guetterFermeture(() => bulle.remove())));
   return bulle;
 }
-const ouvrirFiche = (lonlat, html) =>
-  suivreFiche(new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 8 })).setLngLat(lonlat).setHTML(html).addTo(plan);
+const ouvrirFiche = (lonlat, html) => {
+  lacherCentre();   // une fiche d'arrêt ou de service : la personne regarde ailleurs que le véhicule suivi
+  return suivreFiche(new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 8 })).setLngLat(lonlat).setHTML(html).addTo(plan);
+};
 
 // --- Lignes, arrêts, immeubles --------------------------------------------------
 function reseauVisible() {
@@ -351,6 +353,15 @@ const carte = {
     plan.easeTo({ center: versGeo(ou), zoom: 16, offset: [0, -couvert / 2], duration: 0 });
   },
 
+  // Véhicule suivi : au centre de la partie visible. Pas pendant un geste ou une animation en cours.
+  centrer(point, couvert, debut) {
+    if (plan.isMoving()) return;
+    plan.easeTo({ center: versGeo(point), zoom: debut ? Math.max(plan.getZoom(), 15.5) : plan.getZoom(),
+                  offset: [0, -couvert / 2], duration: debut ? 600 : 0 });
+  },
+
+  fermerFiches: () => document.querySelectorAll(".maplibregl-popup-close-button").forEach(b => b.click()),
+
   montrerStation(a) {
     const ou = versGeo(D.arrets[a]);
     plan.easeTo({ center: ou, zoom: 16.5 });
@@ -377,18 +388,23 @@ function animer() {
       element.style.width = `${largeurVehicule(ligne)}px`;
       element.innerHTML = contenuVehicule(ligne);
       const bulle = suivreFiche(new maplibregl.Popup({ maxWidth: tailleFiche(), offset: 14 }));
-      bulle.on("open", () => mesurer("fiche-vehicule", { groupe: ligne.groupe }));
+      bulle.on("open", () => {
+        mesurer("fiche-vehicule", { groupe: ligne.groupe });
+        if (suivi?.cle !== c.cle) lacherCentre();
+      });
       v = { element, bulle, marqueur: new maplibregl.Marker({ element }).setLngLat(versGeo(pos.point)).setPopup(bulle).addTo(plan) };
       vehicules.set(c.cle, v);
     }
     // classList, pour ne pas écraser les classes posées par MapLibre.
     classeVehicule(ligne, true).trim().split(" ").forEach(nom => v.element.classList.add(nom));
     v.element.classList.toggle("theorique", !h.direct);
+    v.element.classList.toggle("suivi", suivi?.cle === c.cle);
     v.marqueur.setLngLat(versGeo(pos.point));
     // Récrire seulement si le texte change : sinon le bouton disparaît sous le doigt.
-    const fiche = ficheVehicule(ligne, c, h, pos) + boutonConduire(c);
+    const fiche = ficheVehicule(ligne, c, h, pos) + `<div class="actions-fiche">${boutonSuivre(c)}${boutonConduire(c)}</div>`;
     if (v.fiche !== fiche) v.bulle.setHTML(v.fiche = fiche);
   }
+  if (!conduite) suivreVehicule(liste, t);
 
   for (const [cle, v] of vehicules) {
     if (!vus.has(cle)) { v.marqueur.remove(); vehicules.delete(cle); }
@@ -415,6 +431,7 @@ async function demarrer() {
 
   plan.on("zoomend", afficherCouches);
   plan.on("click", toucher);
+  plan.on("dragstart", lacherCentre);   // la personne déplace la carte : le véhicule suivi n'est plus centré
   plan.on("mouseenter", "arrets", () => plan.getCanvas().style.cursor = "pointer");
   plan.on("mouseleave", "arrets", () => plan.getCanvas().style.cursor = "");
 
