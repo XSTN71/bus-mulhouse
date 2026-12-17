@@ -7,7 +7,7 @@
 //   montrerPosition(point, precision, couvert)   couvert : pixels cachés par le panneau en bas
 //   montrerStation(arret)
 
-const GROUPES = { tram: "Tram et tram-train", train: "Trains SNCF", bus: "Bus urbains", periurbain: "Bus périurbains", scolaire: "Scolaires" };
+const GROUPES = { tram: "Tram et tram-train", train: "Trains SNCF", bus: "Bus urbains", periurbain: "Bus périurbains", fluo: "Cars Fluo", fluoscol: "Cars Fluo scolaires", scolaire: "Scolaires" };
 const TACTILE = matchMedia("(pointer: coarse)").matches;
 // Écran où le panneau se replie : étroit, ou peu haut (téléphone en paysage).
 const ETROIT = matchMedia("(max-width: 700px), (max-height: 500px)");
@@ -395,6 +395,7 @@ function appliquerSelection() {
 function changerSelection() {
   garderPreference("lignes", [...visibles].map(i => D.lignes[i].nom));
   if (D.trains) garderPreference("trains-vus", true);
+  if (D.fluo) garderPreference("fluo-vus", true);
   appliquerSelection();
 }
 
@@ -402,9 +403,10 @@ function construirePanneau() {
   const zone = $("lignes");
   const gardees = lirePreference("lignes");
   // Un choix de lignes gardé d'avant les trains ne doit pas les cacher : ils s'affichent jusqu'au prochain choix.
-  const trainsNeufs = !lirePreference("trains-vus");
+  const trainsNeufs = !lirePreference("trains-vus"), fluoNeuf = !lirePreference("fluo-vus");
   D.lignes.forEach((l, i) => {
-    if (gardees ? gardees.includes(l.nom) || (l.groupe === "train" && trainsNeufs) : l.groupe !== "scolaire") visibles.add(i);
+    const neuf = (l.groupe === "train" && trainsNeufs) || (l.groupe === "fluo" && fluoNeuf);
+    if (gardees ? gardees.includes(l.nom) || neuf : l.groupe !== "scolaire" && l.groupe !== "fluoscol") visibles.add(i);
   });
   for (const [groupe, titre] of Object.entries(GROUPES)) {
     const membres = D.lignes.map((l, i) => [l, i]).filter(([l]) => l.groupe === groupe)
@@ -457,7 +459,8 @@ function afficherValidite() {
     (D.publie ? ` Publiés le ${jj(D.publie)}.` : "") +
     (D.recupere ? ` Récupérés le ${jj(D.recupere)}.` : "") +
     (perimes ? " Ils sont périmés." : "") +
-    (D.trains ? ` Trains : horaires SNCF Voyageurs récupérés le ${jj(D.trains.recupere)}, tracés Train Nomade d'après OpenStreetMap (licence ODbL).` : "");
+    (D.trains ? ` Trains : horaires SNCF Voyageurs récupérés le ${jj(D.trains.recupere)}, tracés Train Nomade d'après OpenStreetMap (licence ODbL).` : "") +
+    (D.fluo ? ` Cars Fluo : horaires de la Région Grand Est récupérés le ${jj(D.fluo.recupere)}.` : "");
   $("validite").classList.toggle("erreur", perimes);
 }
 

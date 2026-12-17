@@ -4,6 +4,8 @@
 const URL_RT = "https://proxy.transport.data.gouv.fr/resource/solea-mulhouse-gtfs-rt";
 // Flux national de la SNCF (environ 1 Mo, 170 Ko compressé) : lu moins souvent, et seulement si des trains sont affichés.
 const URL_RT_TRAINS = "https://proxy.transport.data.gouv.fr/resource/sncf-gtfs-rt-trip-updates";
+// Cars Fluo du Haut-Rhin (Région Grand Est) : environ 670 Ko, lu toutes les 2 min et seulement si des cars sont affichés.
+const URL_RT_FLUO = "https://proxy.transport.data.gouv.fr/resource/fluo-haut-rhin-68-gtfs-rt-trip-update";
 const URL_GBFS = flux => `https://gbfs.nextbike.net/maps/gbfs/v2/nextbike_af/fr/${flux}.json`;
 const URL_JEU = jeu => `https://data.mulhouse-alsace.fr/api/explore/v2.1/catalog/datasets/${jeu}`;
 const URL_PORTAIL = jeu => `${URL_JEU(jeu)}/exports/json`;

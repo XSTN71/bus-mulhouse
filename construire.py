@@ -1,8 +1,8 @@
-"""Fabrique web/data/donnees.json (GTFS Soléa) et web/data/trains.json (GTFS SNCF).
+"""Fabrique web/data/donnees.json (GTFS Soléa), trains.json (GTFS SNCF) et fluo.json (cars Fluo de l'agglomération mulhousienne).
 
 Usage : python construire.py [--force]
 Le dossier web/ est ensuite autonome : il suffit de le publier tel quel.
-Les trains sont un supplément : sans eux, la carte marche quand même.
+Les trains et les cars Fluo sont des suppléments : sans eux, la carte marche quand même.
 """
 
 import argparse
@@ -13,6 +13,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
+import fluo
 import gtfs
 import trains
 
@@ -24,6 +25,11 @@ ZIP_SNCF = RACINE / "data" / "sncf.gtfs.zip"
 SORTIE_TRAINS = RACINE / "web" / "data" / "trains.json"
 URL_SNCF = "https://eu.ftp.opendatasoft.com/sncf/plandata/Export_OpenData_SNCF_GTFS_NewTripId.zip"
 VOIES = RACINE / "sources" / "voies_ferrees.json"
+ZIP_FLUO = RACINE / "data" / "fluo68.gtfs.zip"
+SORTIE_FLUO = RACINE / "web" / "data" / "fluo.json"
+# Jeu « Réseau interurbain Fluo Grand-Est - Haut-Rhin (68) » sur transport.data.gouv.fr (Licence Ouverte 2.0).
+JEU_FLUO = "https://transport.data.gouv.fr/api/datasets/63b4c3d374694a83b49dde9d"
+URL_FLUO_SECOURS = "https://transport.data.gouv.fr/resources/80419/download"
 
 
 def telecharger(url, delai):
@@ -68,6 +74,23 @@ def mettre_a_jour_sncf(force=False):
     return mettre_a_jour(ZIP_SNCF, URL_SNCF, "horaires SNCF (environ 6 Mo)", force)
 
 
+def url_fluo():
+    """Adresse du GTFS Fluo 68 : le portail la change quand la Région republie le fichier."""
+    try:
+        for ressource in json.loads(telecharger(JEU_FLUO, 30))["resources"]:
+            if ressource.get("format") == "GTFS" and ressource.get("url"):
+                return ressource["url"]
+    except Exception as err:
+        print(f"Adresse Fluo introuvable sur le portail ({err}) : j'utilise la dernière connue.")
+    return URL_FLUO_SECOURS
+
+
+def mettre_a_jour_fluo(force=False):
+    if not force and ZIP_FLUO.exists() and time.time() - ZIP_FLUO.stat().st_mtime < 86400:
+        return True
+    return mettre_a_jour(ZIP_FLUO, url_fluo(), "horaires Fluo du Haut-Rhin (environ 9 Mo)", True)
+
+
 def date_zip(zip_):
     with zipfile.ZipFile(zip_) as z:
         return "%04d%02d%02d" % max(f.date_time for f in z.infolist())[:3]
@@ -110,6 +133,30 @@ def construire_trains(force=False):
     ecrire(SORTIE_TRAINS, json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
 
 
+def construire_fluo(force=False):
+    """Régénère fluo.json. En cas d'échec, la carte reste publiable sans les cars Fluo."""
+    if not ZIP_FLUO.exists():
+        print("Pas d'horaires Fluo : la carte sera publiée sans les cars Fluo.")
+        return
+    # Les cars reprennent le nom des arrêts Soléa voisins : un changement de donnees.json ou des contours les refait.
+    sources = max(ZIP_FLUO.stat().st_mtime, (RACINE / "fluo.py").stat().st_mtime, (RACINE / "gtfs.py").stat().st_mtime,
+                  fluo.CONTOURS.stat().st_mtime, SORTIE.stat().st_mtime if SORTIE.exists() else 0)
+    if not force and SORTIE_FLUO.exists() and SORTIE_FLUO.stat().st_mtime >= sources:
+        return
+    try:
+        print("Préparation des cars Fluo...")
+        solea = json.loads(SORTIE.read_text(encoding="utf-8"))["arrets"] if SORTIE.exists() else []
+        donnees = fluo.preparer(ZIP_FLUO, [(a[0], a[1], a[2]) for a in solea])
+    except Exception as err:
+        print(f"Cars Fluo impossibles à préparer ({err}) : la carte sera publiée sans eux.")
+        return
+    # La Licence Ouverte demande d'afficher la date des données.
+    donnees["recupere"] = time.strftime("%Y%m%d", time.localtime(ZIP_FLUO.stat().st_mtime))
+    donnees["publie"] = date_zip(ZIP_FLUO)
+    print("Contrôle des cars Fluo :", donnees["controle"])
+    ecrire(SORTIE_FLUO, json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+
+
 def main():
     args = argparse.ArgumentParser(description="Fabrique les données de la carte")
     args.add_argument("--force", action="store_true", help="retélécharger et reconstruire")
@@ -118,6 +165,8 @@ def main():
     construire(opt.force)
     mettre_a_jour_sncf(opt.force)
     construire_trains(opt.force)
+    mettre_a_jour_fluo(opt.force)
+    construire_fluo(opt.force)
     print(f"Données prêtes : {SORTIE}")
 
 

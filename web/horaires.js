@@ -6,7 +6,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const badge = l => `<span class="badge" style="background:${esc(l.couleur)};color:${esc(l.texte)}">${esc(l.nom)}</span>`;
 const hhmm = t => new Date(t * 1000).toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris", hour: "2-digit", minute: "2-digit" });
 
-let D, retards = { ts: 0, courses: {} }, retardsTrains = { ts: 0, courses: {}, lu: 0 };
+let D, retards = { ts: 0, courses: {} }, retardsTrains = { ts: 0, courses: {}, lu: 0 }, retardsFluo = { ts: 0, courses: {}, lu: 0 };
 let actives = [], jourActif = "";
 
 // Au-delà de 3 min, un relevé des retards ne sert plus. La même règle vaut pour les horaires et pour
@@ -14,28 +14,42 @@ let actives = [], jourActif = "";
 const releveFrais = t => t - retards.ts < 180;
 // Le flux SNCF est renouvelé chaque minute environ et lu toutes les 90 s : 5 min de marge.
 const releveTrainsFrais = t => t - retardsTrains.ts < 300;
+// Le flux des cars Fluo suit la même règle : lu toutes les 2 min (il pèse 670 Ko), 5 min de marge.
+const releveFluoFrais = t => t - retardsFluo.ts < 300;
 
-// --- Trains -------------------------------------------------------------------
-// trains.json a la forme de donnees.json (licence ODbL à part) : ses index sont décalés à la suite.
-function fusionnerTrains(T) {
+// --- Trains et cars Fluo ------------------------------------------------------
+// trains.json et fluo.json ont la forme de donnees.json (licences à part) : leurs index sont décalés à la suite.
+// `marque` repère leurs parcours : { train: true } ou { fluo: true }.
+function fusionner(T, marque) {
   const da = D.arrets.length, dl = D.lignes.length, ds = D.services.length;
   const dt = D.traces.length, dp = D.parcours.length, df = D.profils.length;
+  // Un car Fluo qui s'arrête à un arrêt Soléa (même nom, moins de 200 m) n'ajoute pas de second repère :
+  // ses départs se lisent sur l'arrêt déjà dessiné.
+  if (marque.fluo) {
+    for (const a of T.arrets) if (D.arrets.some(b => b[2] === a[2] && metres(a, b) < 200)) a[3] = 2;
+  }
   D.arrets.push(...T.arrets);
   D.lignes.push(...T.lignes);
   D.services.push(...T.services);
   D.traces.push(...T.traces);
   D.profils.push(...T.profils);
-  for (const p of T.parcours) D.parcours.push({ ...p, l: p.l + dl, t: p.t + dt, a: p.a.map(a => a + da), train: true });
+  for (const p of T.parcours) D.parcours.push({ ...p, ...marque, l: p.l + dl, t: p.t + dt, a: p.a.map(a => a + da) });
   for (const [id, p, f, depart, s, numero] of T.courses) D.courses.push([id, p + dp, f + df, depart, s + ds, numero]);
-  D.trains = { zone: T.zone, validite: T.validite, publie: T.publie, recupere: T.recupere };
 }
 
-async function chargerTrains() {
-  try {
-    const r = await fetch("data/trains.json");
-    if (r.ok) fusionnerTrains(await r.json());
-  } catch {
-    // Pas de trains (construction ratée, hors ligne sans cache) : bus et trams restent.
+// Les deux fichiers sont un supplément : sans eux (construction ratée, hors ligne sans cache), bus et trams restent.
+async function chargerSupplements() {
+  const lire = async url => {
+    try { const r = await fetch(url); return r.ok ? await r.json() : null; } catch { return null; }
+  };
+  const [trains, fluo] = await Promise.all([lire("data/trains.json"), lire("data/fluo.json")]);
+  if (trains) {
+    fusionner(trains, { train: true });
+    D.trains = { zone: trains.zone, validite: trains.validite, publie: trains.publie, recupere: trains.recupere };
+  }
+  if (fluo) {
+    fusionner(fluo, { fluo: true });
+    D.fluo = { validite: fluo.validite, publie: fluo.publie, recupere: fluo.recupere };
   }
 }
 
@@ -101,7 +115,8 @@ function horaires(c) {
   for (let i = 0; i < n; i++) { arr[i] = c.debut + c.profil[2 * i]; dep[i] = c.debut + c.profil[2 * i + 1]; }
   const t = Date.now() / 1000;
   const rt = c.p.train ? (releveTrainsFrais(t) ? retardsTrains.courses[c.id] : undefined)
-                       : (releveFrais(t) ? retards.courses[c.id] : undefined);
+           : c.p.fluo ? (releveFluoFrais(t) ? retardsFluo.courses[c.id] : undefined)
+                      : (releveFrais(t) ? retards.courses[c.id] : undefined);
   if (!rt) return { arr, dep, saute, direct: false, annule: false, retard: null };
 
   const connus = c.p.q.map((seq, i) => {
@@ -175,7 +190,8 @@ async function rafraichirRetards() {
   if (document.hidden) return;
   await Promise.all([
     lireFlux(URL_RT).then(r => { retards = r; }, () => {}),
-    rafraichirTrains()
+    rafraichirTrains(),
+    rafraichirFluo()
   ]);
 }
 
@@ -185,6 +201,14 @@ async function rafraichirTrains() {
   if (!D.lignes.some((l, i) => l.groupe === "train" && visibles.has(i))) return;
   retardsTrains.lu = maintenant;
   try { retardsTrains = { ...(await lireFlux(URL_RT_TRAINS)), lu: maintenant }; } catch { /* idem */ }
+}
+
+async function rafraichirFluo() {
+  const maintenant = Date.now();
+  if (!D.fluo || maintenant - retardsFluo.lu < 120e3) return;
+  if (!D.lignes.some((l, i) => l.groupe.startsWith("fluo") && visibles.has(i))) return;
+  retardsFluo.lu = maintenant;
+  try { retardsFluo = { ...(await lireFlux(URL_RT_FLUO)), lu: maintenant }; } catch { /* idem */ }
 }
 
 const metres = (a, b) => Math.hypot((a[0] - b[0]) * 111195, (a[1] - b[1]) * 74700);
@@ -273,7 +297,7 @@ const contenuVehicule = ligne => `<div style="background:${esc(ligne.couleur)};c
 
 function ficheVehicule(ligne, c, h, pos) {
   const j = pos.suivant;
-  return `${nomCourse(c)} <b>→ ${esc(c.p.dir)}</b><br>` + (c.p.train ? `<span class="discret">de ${esc(c.p.o)}</span><br>` : "") +
+  return `${nomCourse(c)} <b>→ ${esc(c.p.dir)}</b><br>` + (c.p.o ? `<span class="discret">de ${esc(c.p.o)}</span><br>` : "") +
     `Prochain arrêt : ${esc(D.arrets[c.p.a[j]][2])} à ${hhmm(h.arr[j])}<br>` +
     (h.direct ? texteRetard(h.retard[j]) : '<span class="discret">horaire théorique</span>');
 }

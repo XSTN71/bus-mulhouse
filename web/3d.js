@@ -76,7 +76,7 @@ function reseauVisible() {
       properties: { couleur: D.lignes[l].couleur, rang: { train: 0, tram: 2 }[D.lignes[l].groupe] ?? 1 },
       geometry: { type: "LineString", coordinates: D.traces[t].pts.map(versGeo) }
     }))),
-    // Les gares hors zone ne sont pas dessinées : leurs départs ne sont pas tous connus.
+    // Pas dessinés : les gares hors zone (leurs départs ne sont pas tous connus) et les doublons d'un arrêt Soléa.
     arrets: collection([...arrets].filter(a => D.arrets[a][3] !== 2)
       .map(a => pointGeo(D.arrets[a][0], D.arrets[a][1], { a, gare: gare(a) ? 1 : 0 })))
   };
@@ -445,7 +445,7 @@ function animer() {
 // --- Démarrage -----------------------------------------------------------------
 async function demarrer() {
   D = await (await fetch("data/donnees.json")).json();
-  await chargerTrains();
+  await chargerSupplements();
   afficherValidite();
   chargerJour(new Date());
 

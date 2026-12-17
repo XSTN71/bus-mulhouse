@@ -1,6 +1,6 @@
 # Mulhouse Roule
 
-Les bus, trams et trains de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, fontaines d'eau potable, arceaux à vélo et arbres des rues**.
+Les bus, trams, trains et cars Fluo de l'agglomération mulhousienne sur une carte, avec leur position estimée en direct. Et sur la même carte, de quoi finir le trajet : **vélos en libre-service, parkings, autopartage, recharge électrique, fontaines d'eau potable, arceaux à vélo et arbres des rues**.
 
 **➜ [Ouvrir la carte](https://mulhouseroule.fr/carte/)** · [Présentation](https://mulhouseroule.fr/)
 
@@ -48,6 +48,16 @@ Les tram-trains restent ceux de Soléa. Les cars TER ne sont pas montrés. Le GT
 <p>
   <img src="docs/gare.png" width="300" alt="Départs et arrivées des trains en gare de Mulhouse, avec le numéro et le retard">
 </p>
+
+## Les cars Fluo
+
+Les cars Fluo du Haut-Rhin qui s'arrêtent à Mulhouse ou dans une commune de m2A roulent sur la carte, avec les mêmes fiches que les bus. Un trajet est gardé dès qu'un de ses arrêts est dans l'agglomération : 532 trajets, dont 275 sur les lignes régulières (841, 843, 854 à 865, 897) et 257 sur 60 circuits à quatre chiffres (8xxx), surtout scolaires. Un trajet qui reste hors de l'agglomération, comme un car Thann - Cernay, n'y figure pas. Chaque car est placé d'après l'horaire de la Région Grand Est, corrigé du retard qu'elle annonce.
+
+Le menu les range en deux groupes : « Cars Fluo », affiché par défaut, et « Cars Fluo scolaires », masqué par défaut comme les scolaires de Soléa. L'appartenance à l'agglomération se décide sur la position des arrêts, d'après les contours des 39 communes de m2A (`sources/m2a_communes.json`, API Géo de l'IGN).
+
+Un arrêt Fluo à 60 m ou moins d'un arrêt Soléa en prend le nom : la page ne dessine qu'un repère et réunit les départs des bus et des cars. « Gare Centrale » ou « Place de Thiers » listent les deux.
+
+Le flux des retards pèse environ 680 Ko, pour tout le département : la page le lit toutes les 2 minutes, et seulement si des cars sont affichés.
 
 ## La ville en 3D
 
@@ -116,7 +126,7 @@ Mesure d'audience : Umami Cloud (région UE), sans cookie, sur toutes les pages 
 
 La carte compte aussi quelques actions (événements Umami) par la fonction `mesurer()` de `panneau.js` : menu, lignes, services, fiches, suivi d'un véhicule, recherche (type du résultat choisi, jamais le texte tapé), « Y aller », « Autour de moi », vue 3D, mode conducteur, installation, panne au démarrage. La vitrine compte ses boutons par l'attribut `data-umami-event`. Règle : jamais de position, de nom d'arrêt ni de trajet dans un événement. Tout nouvel événement s'ajoute à la liste de la page mentions légales.
 
-La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : Umami Cloud, GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa et SNCF), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
+La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : Umami Cloud, GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa, SNCF et Fluo), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
 Détail sur le site : [mentions légales et vie privée](https://mulhouseroule.fr/mentions-legales.html). Pour signaler une faille : [SECURITY.md](SECURITY.md).
 
@@ -126,14 +136,16 @@ Le site est entièrement statique, sans serveur applicatif.
 
 Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`integrity`). Une politique de sécurité en tête de `index.html` et `3d.html` liste les origines autorisées : un nouveau service ou une nouvelle version doit y figurer. Exception : le script d'Umami (`cloud.umami.is/script.js`) n'a pas de version figée, donc pas d'empreinte ; la politique n'autorise que ce fichier et l'envoi vers `gateway.umami.is/api/send`, sur la carte comme sur la vitrine.
 
-1. [`construire.py`](construire.py) télécharge le GTFS Soléa et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier. Il télécharge aussi le GTFS SNCF et fabrique `web/data/trains.json`, au même format, sous licence ODbL. Sans les trains, la carte est publiée quand même.
-2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT de Soléa (toutes les 30 s), celui de la SNCF (toutes les 90 s, seulement si des trains sont affichés) et VéloCité (toutes les 60 s).
+1. [`construire.py`](construire.py) télécharge le GTFS Soléa et fabrique `web/data/donnees.json` : tracés, arrêts, courses et calendrier. Il télécharge aussi le GTFS SNCF et fabrique `web/data/trains.json`, au même format, sous licence ODbL. Il télécharge enfin le GTFS Fluo du Haut-Rhin et fabrique `web/data/fluo.json`, limité aux cars qui s'arrêtent à Mulhouse ou dans l'agglomération. Sans les trains ni les cars, la carte est publiée quand même.
+2. Le navigateur calcule les positions et lit en direct le flux GTFS-RT de Soléa (toutes les 30 s), celui de la SNCF (toutes les 90 s, seulement si des trains sont affichés), celui de Fluo (toutes les 2 min, seulement si des cars sont affichés) et VéloCité (toutes les 60 s).
 3. [Un workflow GitHub Actions](.github/workflows/pages.yml) reconstruit les données chaque nuit. [`outils/assembler_site.py`](outils/assembler_site.py) place la vitrine (`site/`) à la racine et la carte (`web/`) sous `carte/`, puis le workflow publie l'ensemble.
 
 | Fichier | Rôle |
 |---|---|
 | `gtfs.py` | Conversion du GTFS, projection des arrêts sur les tracés |
 | `trains.py` | Trains SNCF de la zone, coupés à la gare d'avant et à celle d'après |
+| `fluo.py` | Cars Fluo du Haut-Rhin qui s'arrêtent dans l'agglomération, tracés simplifiés à 3 m, arrêts nommés comme ceux de Soléa |
+| `sources/m2a_communes.json` | Contours des 39 communes de m2A, extraits par `outils/creer_m2a.py` |
 | `sources/voies_ferrees.json` | Tracés des voies entre deux gares, extraits par `outils/creer_voies_ferrees.py` |
 | `web/horaires.js` | Calendrier, retards, positions, prochains départs |
 | `web/panneau.js` | Menu : lignes, services, « Autour de moi » |
@@ -155,6 +167,8 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 
 `serveur.py` sert la carte seule. Pour voir aussi la vitrine : `python outils/assembler_site.py`, puis `python -m http.server -d _site`.
 
+[`outils/creer_m2a.py`](outils/creer_m2a.py) télécharge les contours des communes de m2A (API Géo) : à relancer seulement si le périmètre de l'agglomération change.
+
 [`outils/creer_voies_ferrees.py`](outils/creer_voies_ferrees.py) extrait les tracés de Train Nomade autour de Mulhouse. La construction de nuit n'en dépend pas : il suffit de le relancer de temps en temps. Un tronçon sans tracé est dessiné en pointillé, et `construire.py` le signale.
 
 [`outils/creer_identite.py`](outils/creer_identite.py) dessine la roue du logo et les icônes (Pillow). La roue est celle des armes de Mulhouse, redessinée d'après une gravure de 1849 (domaine public), sans l'écu.
@@ -166,6 +180,8 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 | [m2A / Soléa, GTFS](https://www.data.gouv.fr/datasets/offre-de-transport-solea-et-tram-train-en-format-gtfs-1) | Horaires, lignes, arrêts | Licence Ouverte 2.0 |
 | [Soléa, GTFS-RT](https://www.data.gouv.fr/datasets/fr-200052264-t0014-0000-1) via transport.data.gouv.fr | Retards | Licence Ouverte 2.0 |
 | [Ville de Mulhouse et m2A](https://data.mulhouse-alsace.fr/) | Parkings, autopartage, recharge, fontaines, arceaux | Licence Ouverte 2.0 |
+| [Région Grand Est, réseau Fluo du Haut-Rhin](https://transport.data.gouv.fr/datasets/63b4c3d374694a83b49dde9d) (GTFS et GTFS-RT) via transport.data.gouv.fr | Cars de l'agglomération : horaires, tracés, retards | Licence Ouverte 2.0 |
+| [IGN, API Géo](https://geo.api.gouv.fr/) | Contours des communes de m2A (pour choisir les cars Fluo) | Licence Ouverte 2.0 |
 | nextbike, GBFS | VéloCité | CC0 1.0 |
 | [Ville de Mulhouse, arbres d'alignement](https://data.mulhouse-alsace.fr/explore/dataset/68224_arbres_alignement/) | Position et essence des arbres | Licence Ouverte 2.0 |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Fond de carte ; la Tour de l'Europe en 3D | © contributeurs OpenStreetMap, ODbL |

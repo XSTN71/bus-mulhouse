@@ -96,7 +96,7 @@ function dessinerReseau() {
                                   interactive: false, dashArray: D.traces[t].droit ? "6 6" : null }).addTo(coucheLignes);
   }
   for (const a of arrets) {
-    if (D.arrets[a][3] === 2) continue;   // gare hors zone : ses départs ne sont pas tous connus
+    if (D.arrets[a][3] === 2) continue;   // gare hors zone (ses départs ne sont pas tous connus) ou doublon d'un arrêt Soléa
     const [lat, lon] = D.arrets[a];
     L.circleMarker([lat, lon], gare(a) ? { radius: TACTILE ? 7 : 6, color: "#1B2733", weight: 3, fillColor: "#FFFFFF", fillOpacity: 1 }
                                        : { radius: TACTILE ? 5 : 4, color: "#1B2733", weight: 1.2, fillColor: "#FFFFFF", fillOpacity: 1 })
@@ -215,7 +215,7 @@ const carte = {
 // --- Démarrage -----------------------------------------------------------------
 async function demarrer() {
   D = await (await fetch("data/donnees.json")).json();
-  await chargerTrains();
+  await chargerSupplements();
   afficherValidite();
 
   construirePanneau();
