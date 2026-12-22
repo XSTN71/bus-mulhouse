@@ -124,7 +124,7 @@ La position sert uniquement à « Autour de moi » et le code ne l'envoie nulle 
 
 Mesure d'audience : Umami Cloud (région UE), sans cookie, sur toutes les pages du domaine `mulhouseroule.fr` seulement (attribut `data-domains` : rien n'est envoyé en local ni depuis une copie du site). Le signal « Do Not Track » est respecté, et un bouton de la page [mentions légales](https://mulhouseroule.fr/mentions-legales.html#mesure-audience) arrête la mesure sur le navigateur (clé `umami.disabled` du stockage local).
 
-La carte compte aussi quelques actions (événements Umami) par la fonction `mesurer()` de `panneau.js` : menu, lignes, services, fiches, suivi d'un véhicule, recherche (type du résultat choisi, jamais le texte tapé), « Y aller », « Autour de moi », vue 3D, mode conducteur, installation, panne au démarrage. La vitrine compte ses boutons par l'attribut `data-umami-event`. Règle : jamais de position, de nom d'arrêt ni de trajet dans un événement. Tout nouvel événement s'ajoute à la liste de la page mentions légales.
+La carte compte aussi quelques actions (événements Umami) par la fonction `mesurer()` de `panneau.js` : menu, lignes, services, fiches, suivi d'un véhicule, recherche (type du résultat choisi, jamais le texte tapé), « Y aller », « Autour de moi », vue 3D, mode conducteur, installation, lien « Soutenir le projet », panne au démarrage. La vitrine compte ses boutons par l'attribut `data-umami-event`. Règle : jamais de position, de nom d'arrêt ni de trajet dans un événement. Tout nouvel événement s'ajoute à la liste de la page mentions légales.
 
 La page interroge directement des services tiers, qui voient donc l'adresse IP du visiteur : Umami Cloud, GitHub Pages, cdnjs, OpenStreetMap, transport.data.gouv.fr (retards Soléa, SNCF et Fluo), data.mulhouse-alsace.fr et nextbike ; la vue 3D ajoute jsDelivr et la Géoplateforme de l'IGN, et le relief ajoute Mapterhorn. « Y aller » transmet les coordonnées du point choisi à l'application GPS ou à Google Maps.
 
@@ -195,3 +195,7 @@ La carte s'ouvre sur `http://localhost:8765/`. Sous Windows, `lancer.cmd` fait l
 `web/data/trains.json` et `sources/voies_ferrees.json` dérivent de ces deux sources : ils sont diffusés sous la même licence ODbL 1.0. Le reste des données de la carte suit les licences de ses sources.
 
 Affichage : [Leaflet](https://leafletjs.com/) 1.9.4 en 2D, [MapLibre GL JS](https://maplibre.org/) 5.24.1 en 3D.
+
+## Soutenir le projet
+
+La carte est gratuite, sans compte ni publicité. Vous pouvez soutenir son développement avec [GitHub Sponsors](https://github.com/sponsors/XSTN71).
