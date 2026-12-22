@@ -23,6 +23,8 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 }).addTo(plan);
 const coucheLignes = L.layerGroup().addTo(plan);
 const coucheArrets = L.layerGroup();
+const coucheTerminus = L.layerGroup().addTo(plan);   // gares de bout de ligne : visibles à tout zoom
+let reperesTerminus = new Map();
 const coucheVehicules = L.layerGroup().addTo(plan);
 const coucheMoi = L.layerGroup().addTo(plan);
 // Largeur du texte : la fiche ajoute 66 px de marges sur écran tactile, plus 5 px d'écart de chaque côté.
@@ -96,13 +98,33 @@ function dessinerReseau() {
                                   interactive: false, dashArray: D.traces[t].droit ? "6 6" : null }).addTo(coucheLignes);
   }
   for (const a of arrets) {
-    if (D.arrets[a][3] === 2) continue;   // gare hors zone (ses départs ne sont pas tous connus) ou doublon d'un arrêt Soléa
+    if (D.arrets[a][3] === 2 || terminus(a)) continue;   // gare traversée hors zone, doublon d'un arrêt Soléa, ou bout de ligne (ci-dessous)
     const [lat, lon] = D.arrets[a];
     L.circleMarker([lat, lon], gare(a) ? { radius: TACTILE ? 7 : 6, color: "#1B2733", weight: 3, fillColor: "#FFFFFF", fillOpacity: 1 }
                                        : { radius: TACTILE ? 5 : 4, color: "#1B2733", weight: 1.2, fillColor: "#FFFFFF", fillOpacity: 1 })
       .bindPopup(() => ficheArret(a), { maxWidth: tailleFiche(), maxHeight: hauteurFiche() })
       .on("popupopen", () => mesurer("fiche-arret", { type: gare(a) ? "gare" : "arret" })).addTo(coucheArrets);
   }
+  dessinerTerminus();
+}
+
+function dessinerTerminus() {
+  coucheTerminus.clearLayers();
+  reperesTerminus = new Map(terminusAffiches().map(a => {
+    const [lat, lon, nom] = D.arrets[a];
+    const repere = L.circleMarker([lat, lon], { radius: TACTILE ? 7 : 6, color: "#1B2733", weight: 3, fillColor: "#FFFFFF", fillOpacity: 1 })
+      .bindPopup(() => ficheArret(a), { maxWidth: tailleFiche(), maxHeight: hauteurFiche() })
+      .bindTooltip(esc(nom), { permanent: true, direction: "right", offset: [6, 0], className: "nom-gare" })
+      .on("popupopen", () => mesurer("fiche-arret", { type: "gare" })).addTo(coucheTerminus);
+    return [a, repere];
+  }));
+  nommerTerminus();
+}
+
+// Les noms qui se chevaucheraient sont tus ; la pastille reste, et sa fiche donne le nom.
+function nommerTerminus() {
+  const lisibles = nomsLisibles([...reperesTerminus.keys()], ([lat, lon]) => plan.latLngToContainerPoint([lat, lon]));
+  for (const [a, repere] of reperesTerminus) lisibles.has(a) ? repere.openTooltip() : repere.closeTooltip();
 }
 
 function afficherArrets() {
@@ -224,6 +246,7 @@ async function demarrer() {
   appliquerSelection();
   afficherArrets();
   plan.on("zoomend", afficherArrets);
+  plan.on("zoomend", nommerTerminus);
   plan.on("zoomend", afficherCouches);
 
   brancherPanneau();

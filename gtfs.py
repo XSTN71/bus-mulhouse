@@ -101,6 +101,30 @@ def _projeter(arrets_xy, indices_m, xy, cum):
     return list(min(etats, key=lambda e: e[0])[2])
 
 
+def simplifier(points, tolerance=3.0):
+    """Douglas-Peucker sur [(lat, lon)] : garde les points qui écartent le tracé de plus de `tolerance` mètres."""
+    xy = [(lon * M_LON, lat * M_LAT) for lat, lon in points]
+    garde = [False] * len(xy)
+    garde[0] = garde[-1] = True
+    pile = [(0, len(xy) - 1)]
+    while pile:
+        a, b = pile.pop()
+        ax, ay = xy[a]
+        dx, dy = xy[b][0] - ax, xy[b][1] - ay
+        long2 = dx * dx + dy * dy
+        pire, rang = 0.0, None
+        for i in range(a + 1, b):
+            px, py = xy[i][0] - ax, xy[i][1] - ay
+            u = 0.0 if long2 == 0 else max(0.0, min(1.0, (px * dx + py * dy) / long2))
+            ecart = ((px - u * dx) ** 2 + (py - u * dy) ** 2) ** 0.5
+            if ecart > pire:
+                pire, rang = ecart, i
+        if rang is not None and pire > tolerance:
+            garde[rang] = True
+            pile += [(a, rang), (rang, b)]
+    return [p for p, g in zip(points, garde) if g]
+
+
 def _groupe(nom, type_route):
     if type_route == "0":
         return "tram"

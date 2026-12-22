@@ -28,6 +28,7 @@ function fusionner(T, marque) {
   if (marque.fluo) {
     for (const a of T.arrets) if (D.arrets.some(b => b[2] === a[2] && metres(a, b) < 200)) a[3] = 2;
   }
+  if (marque.train) D.garesTrain = new Set(T.arrets.map((_, i) => da + i));
   D.arrets.push(...T.arrets);
   D.lignes.push(...T.lignes);
   D.services.push(...T.services);
@@ -53,7 +54,34 @@ async function chargerSupplements() {
   }
 }
 
+// Drapeau d'un arrêt (4e champ) : 1 gare de la zone, 2 non dessiné, 3 gare de bout de ligne hors zone.
 const gare = a => D.arrets[a][3] === 1;
+const terminus = a => D.arrets[a][3] === 3;
+const estGare = a => gare(a) || !!D.garesTrain?.has(a);
+
+// Gares de bout de ligne des lignes affichées, les plus desservies d'abord.
+function terminusAffiches() {
+  const nombre = new Map();
+  for (const [, p] of D.courses) {
+    const par = D.parcours[p];
+    if (!visibles.has(par.l)) continue;
+    for (const a of [par.a[0], par.a[par.a.length - 1]]) if (terminus(a)) nombre.set(a, (nombre.get(a) ?? 0) + 1);
+  }
+  return [...nombre].sort((x, y) => y[1] - x[1]).map(e => e[0]);
+}
+
+// Celles dont le nom tient à l'écran sans en recouvrir un autre. `projeter` : arrêt -> {x, y} en pixels.
+function nomsLisibles(gares, projeter) {
+  const prises = [], lisibles = new Set();
+  for (const a of gares) {
+    const { x, y } = projeter(D.arrets[a]);
+    const boite = [x + 6, y - 9, x + 16 + 7 * D.arrets[a][2].length, y + 9];
+    if (prises.some(b => boite[0] < b[2] && b[0] < boite[2] && boite[1] < b[3] && b[1] < boite[3])) continue;
+    prises.push(boite);
+    lisibles.add(a);
+  }
+  return lisibles;
+}
 const dansZone = ([lat, lon]) => { const z = D.trains.zone; return lat >= z[0] && lat <= z[1] && lon >= z[2] && lon <= z[3]; };
 const nomCourse = c => c.numero ? `${badge(D.lignes[c.p.l])} ${esc(c.numero)}` : badge(D.lignes[c.p.l]);
 
@@ -266,10 +294,11 @@ function itineraire(lat, lon, nom) {
 const ficheArret = a => {
   const [lat, lon, nom] = D.arrets[a];
   // La liste est à part : elle se rafraîchit sans toucher au bouton « Y aller ».
-  if (gare(a)) {
+  if (estGare(a)) {
     return `<b>${esc(nom)}</b><div class="sous-titre">Départs</div><div data-arret="${a}">${departs(a, 5)}</div>` +
       `<div class="sous-titre">Arrivées</div><div data-arrivees="${a}">${departs(a, 5, true)}</div>` +
-      `<div class="discret">Trains SNCF, sans les numéros de voie.</div>${itineraire(lat, lon, nom)}`;
+      `<div class="discret">${gare(a) ? "Trains SNCF" : "Seuls les trains de la région de Mulhouse sont listés"}, sans les numéros de voie.</div>` +
+      itineraire(lat, lon, gare(a) ? nom : `Gare de ${nom}`);
   }
   return `<b>${esc(nom)}</b><div data-arret="${a}">${departs(a, 8)}</div>${itineraire(lat, lon, `Arrêt ${nom}`)}`;
 };

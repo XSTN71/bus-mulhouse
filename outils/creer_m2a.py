@@ -15,7 +15,7 @@ from pathlib import Path
 
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE))
-import fluo  # noqa: E402
+import gtfs  # noqa: E402
 
 URL = "https://geo.api.gouv.fr/epcis/200066009/communes?format=geojson&geometry=contour&fields=nom,code"
 SORTIE = RACINE / "sources" / "m2a_communes.json"
@@ -28,7 +28,7 @@ def main():
     communes = {}
     for f in collection["features"]:
         contour = f["geometry"]["coordinates"][0]          # anneau extérieur, [lon, lat]
-        points = fluo._simplifier([(lat, lon) for lon, lat in contour], 10.0)
+        points = gtfs.simplifier([(lat, lon) for lon, lat in contour], 10.0)
         communes[f["properties"]["nom"]] = [[round(lat, 5), round(lon, 5)] for lat, lon in points]
     sortie = {"source": "API Géo, IGN, Licence Ouverte 2.0", "epci": "200066009",
               "date": date.today().isoformat(), "communes": dict(sorted(communes.items()))}

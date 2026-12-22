@@ -41,7 +41,11 @@ Le champ de recherche en tête du menu trouve un arrêt par son nom, sans tenir 
 
 ## Les trains
 
-Les trains SNCF qui passent dans l'agglomération roulent sur la carte : TER, TGV INOUI, OUIGO, Lyria et ICE. Chacun est suivi de la gare qui précède la zone à celle qui la suit, avec le retard annoncé par la SNCF. Les gares de la zone affichent leurs prochains départs et arrivées, avec la vraie origine et le vrai terminus du train.
+Les trains SNCF qui passent dans l'agglomération roulent sur la carte : TER, TGV INOUI, OUIGO, Lyria et ICE. Un train qui s'arrête à Mulhouse est suivi sur tout son trajet, jusqu'à Paris, Marseille, Zurich ou Francfort ; les autres, de la gare qui précède la zone à celle qui la suit. Chacun porte le retard annoncé par la SNCF.
+
+Les gares de bout de ligne sont marquées et nommées à tout zoom. Les gares de la zone affichent leurs prochains départs et arrivées, avec la vraie origine et le vrai terminus du train ; les gares lointaines ne listent que les trains de la région de Mulhouse.
+
+Hors de la zone, les tracés sont simplifiés à 30 m. Faute de tracé connu entre Müllheim et Fribourg, le trajet Mulhouse - Fribourg est dessiné en pointillé.
 
 Les tram-trains restent ceux de Soléa. Les cars TER ne sont pas montrés. Le GTFS de la SNCF ne donne pas les numéros de voie.
 
@@ -143,7 +147,7 @@ Les bibliothèques chargées d'un CDN sont vérifiées par leur empreinte (`inte
 | Fichier | Rôle |
 |---|---|
 | `gtfs.py` | Conversion du GTFS, projection des arrêts sur les tracés |
-| `trains.py` | Trains SNCF de la zone, coupés à la gare d'avant et à celle d'après |
+| `trains.py` | Trains SNCF : trajet entier s'ils s'arrêtent à Mulhouse, sinon coupés à la gare d'avant et à celle d'après la zone |
 | `fluo.py` | Cars Fluo du Haut-Rhin qui s'arrêtent dans l'agglomération, tracés simplifiés à 3 m, arrêts nommés comme ceux de Soléa |
 | `sources/m2a_communes.json` | Contours des 39 communes de m2A, extraits par `outils/creer_m2a.py` |
 | `sources/voies_ferrees.json` | Tracés des voies entre deux gares, extraits par `outils/creer_voies_ferrees.py` |

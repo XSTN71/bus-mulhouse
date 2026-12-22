@@ -93,30 +93,6 @@ def _ville(nom):
     return "MULHOUSE" if a_mulhouse(nom) else _sans_accents(nom.split(" - ")[0].strip())
 
 
-def _simplifier(points, tolerance=3.0):
-    """Douglas-Peucker sur [(lat, lon)] : garde les points qui écartent le tracé de plus de `tolerance` mètres."""
-    xy = [(lon * gtfs.M_LON, lat * gtfs.M_LAT) for lat, lon in points]
-    garde = [False] * len(xy)
-    garde[0] = garde[-1] = True
-    pile = [(0, len(xy) - 1)]
-    while pile:
-        a, b = pile.pop()
-        ax, ay = xy[a]
-        dx, dy = xy[b][0] - ax, xy[b][1] - ay
-        long2 = dx * dx + dy * dy
-        pire, rang = 0.0, None
-        for i in range(a + 1, b):
-            px, py = xy[i][0] - ax, xy[i][1] - ay
-            u = 0.0 if long2 == 0 else max(0.0, min(1.0, (px * dx + py * dy) / long2))
-            ecart = ((px - u * dx) ** 2 + (py - u * dy) ** 2) ** 0.5
-            if ecart > pire:
-                pire, rang = ecart, i
-        if rang is not None and pire > tolerance:
-            garde[rang] = True
-            pile += [(a, rang), (rang, b)]
-    return [p for p, g in zip(points, garde) if g]
-
-
 def _formes_simplifiees(z, voulus):
     """Les lignes de shapes.txt des tracés voulus, avec moins de points (3 m de tolérance)."""
     formes = defaultdict(list)
@@ -124,7 +100,7 @@ def _formes_simplifiees(z, voulus):
         if r["shape_id"] in voulus:
             formes[r["shape_id"]].append((int(r["shape_pt_sequence"]), float(r["shape_pt_lat"]), float(r["shape_pt_lon"])))
     for shape_id, pts in sorted(formes.items()):
-        gardes = _simplifier([(la, lo) for _, la, lo in sorted(pts)])
+        gardes = gtfs.simplifier([(la, lo) for _, la, lo in sorted(pts)])
         for k, (la, lo) in enumerate(gardes, 1):
             yield {"shape_id": shape_id, "shape_pt_sequence": k, "shape_pt_lat": la, "shape_pt_lon": lo}
 

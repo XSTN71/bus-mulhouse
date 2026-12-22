@@ -101,3 +101,12 @@ a.bouton-vue { display: inline-block; text-decoration: none; margin: var(--esp-s
 @media (max-height: 500px) {
   aside { top: 0; right: auto; width: min(320px, 80%); max-height: none; border-top: 0; border-right: 2px solid var(--primaire); box-shadow: 4px 0 14px rgba(0,0,0,.3); }
 }
+
+/* Noms des gares de bout de ligne (Paris, Marseille…), en 2D et en 3D. */
+.leaflet-tooltip.nom-gare { font: 600 12px var(--police); color: var(--texte); background: var(--surface); border-color: var(--bordure); padding: 1px 6px; }
+.leaflet-tooltip.nom-gare::before { display: none; }
+.borne-gare { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.borne-gare span { width: 10px; height: 10px; border: 3px solid #1B2733; border-radius: 50%; background: #FFFFFF; }
+.borne-gare b { font: 600 12px var(--police); color: var(--texte); background: var(--surface); padding: 1px 6px; border-radius: 4px; white-space: nowrap; }
+.borne-gare.sans-nom b { display: none; }
+body.conduite .borne-gare { display: none; }

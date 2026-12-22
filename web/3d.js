@@ -77,9 +77,34 @@ function reseauVisible() {
       geometry: { type: "LineString", coordinates: D.traces[t].pts.map(versGeo) }
     }))),
     // Pas dessinés : les gares hors zone (leurs départs ne sont pas tous connus) et les doublons d'un arrêt Soléa.
-    arrets: collection([...arrets].filter(a => D.arrets[a][3] !== 2)
+    arrets: collection([...arrets].filter(a => D.arrets[a][3] !== 2 && !terminus(a))
       .map(a => pointGeo(D.arrets[a][0], D.arrets[a][1], { a, gare: gare(a) ? 1 : 0 })))
   };
+}
+
+// Gares de bout de ligne : des repères HTML, visibles à tout zoom.
+let reperesTerminus = new Map();
+function dessinerTerminus() {
+  for (const repere of reperesTerminus.values()) repere.remove();
+  reperesTerminus = new Map(terminusAffiches().map(a => {
+    const [lat, lon, nom] = D.arrets[a], el = document.createElement("div");
+    el.className = "borne-gare";
+    el.title = nom;
+    el.innerHTML = `<span></span><b>${esc(nom)}</b>`;
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      mesurer("fiche-arret", { type: "gare" });
+      ouvrirFiche([lon, lat], ficheArret(a));
+    });
+    return [a, new maplibregl.Marker({ element: el, anchor: "left", offset: [-8, 0] }).setLngLat([lon, lat]).addTo(plan)];
+  }));
+  nommerTerminus();
+}
+
+// Les noms qui se chevaucheraient sont tus ; la pastille reste, et sa fiche donne le nom.
+function nommerTerminus() {
+  const lisibles = nomsLisibles([...reperesTerminus.keys()], ([lat, lon]) => plan.project([lon, lat]));
+  for (const [a, repere] of reperesTerminus) repere.getElement().classList.toggle("sans-nom", !lisibles.has(a));
 }
 
 function ajouterCouches() {
@@ -355,6 +380,7 @@ const carte = {
     const r = reseauVisible();
     plan.getSource("lignes").setData(r.lignes);
     plan.getSource("arrets").setData(r.arrets);
+    dessinerTerminus();
     animer();
   },
 
@@ -457,6 +483,7 @@ async function demarrer() {
   brancherPanneau();
 
   plan.on("zoomend", afficherCouches);
+  plan.on("moveend", () => { if (!conduite) nommerTerminus(); });
   plan.on("click", toucher);
   plan.on("dragstart", lacherCentre);   // la personne déplace la carte : le véhicule suivi n'est plus centré
   plan.on("mouseenter", "arrets", () => plan.getCanvas().style.cursor = "pointer");

@@ -3,8 +3,12 @@
 Sortie au même format que gtfs.preparer, pour que la page traite les trains comme les bus et les trams.
 Les deux sources sont sous licence ODbL : le résultat (trains.json) l'est aussi, à part des horaires Soléa.
 
-Chaque train n'est gardé que sur la partie de son trajet qui touche la zone : les gares de la zone,
-plus la gare d'avant et celle d'après, pour qu'on le voie arriver et partir.
+Un train qui s'arrête à Mulhouse est gardé sur tout son trajet, de son origine à son terminus. Les autres
+trains de la zone ne le sont que sur la partie qui la touche : les gares de la zone, plus la gare d'avant et
+celle d'après, pour qu'on les voie arriver et partir.
+
+Drapeau des gares (4e champ) : 1 dans la zone, 3 en bout de ligne hors zone (dessinée et nommée),
+2 traversée hors zone (non dessinée).
 """
 
 import re
@@ -12,7 +16,7 @@ import zipfile
 from collections import defaultdict
 from datetime import date, timedelta
 
-from gtfs import _cumul, _lignes_csv, _secondes
+from gtfs import _cumul, _lignes_csv, _secondes, simplifier
 
 # Réseau Soléa et ses abords : sud, nord, ouest, est.
 ZONE = (47.66, 47.89, 7.07, 7.57)
@@ -108,7 +112,8 @@ def preparer(chemin_zip, voies):
         # Cars et navettes de remplacement, parfois rangés avec les trains : ils roulent sur la route.
         if any(_categorie(x[1]).startswith(("Car", "Navette")) for x in h):
             continue
-        debut, fin = max(0, zone[0] - 1), min(len(h) - 1, zone[-1] + 1)
+        entier = any(gare(x[1])[2] == "Mulhouse" for x in h)
+        debut, fin = (0, len(h) - 1) if entier else (max(0, zone[0] - 1), min(len(h) - 1, zone[-1] + 1))
         garde = h[debut:fin + 1]
         if len(garde) < 2:
             continue
@@ -129,6 +134,10 @@ def preparer(chemin_zip, voies):
                 arrets.append([round(lat, 6), round(lon, 6), f"Gare de {nom_gare}" if ici else nom_gare, 1 if ici else 2])
             ids.append(ai)
 
+        for k in (0, len(h) - 1):                       # bout de ligne du train, s'il est gardé
+            if debut <= k <= fin and arrets[ids[k - debut]][3] == 2:
+                arrets[ids[k - debut]][3] = 3
+
         uics = tuple(_uic(x[1]) for x in garde)
         ti = index(i_trace)(uics)
         if ti == len(traces):
@@ -138,6 +147,8 @@ def preparer(chemin_zip, voies):
                 if len(morceau) < 2:
                     morceau, droit = [arrets[i_arret[a]][:2], arrets[i_arret[b]][:2]], True
                     troncons_droits.add((a, b))
+                if not any(dans_zone(*arrets[i_arret[u]][:2]) for u in (a, b)):
+                    morceau = simplifier(morceau, 30.0)       # loin de Mulhouse : 30 m d'écart suffisent
                 pts.extend(morceau if not pts else morceau[1:])
                 bornes.append(len(pts) - 1)
             cum = _cumul(pts)

@@ -265,7 +265,7 @@ function afficherResultats() {
   if (!normaliser(texte)) { zone.innerHTML = ""; return; }
   zone.innerHTML = trouves.length
     ? trouves.map((r, k) => r.type === "arret"
-        ? `<button class="resultat" data-r="${k}">${esc(D.arrets[r.a][2])} <span class="discret">${gare(r.a) ? "gare" : "arrêt"}</span></button>`
+        ? `<button class="resultat" data-r="${k}">${esc(D.arrets[r.a][2])} <span class="discret">${estGare(r.a) ? "gare" : "arrêt"}</span></button>`
         : `<button class="resultat" data-r="${k}">${nomCourse(r.e.c)} → ${esc(r.e.c.p.dir)} ` +
           `<span class="discret">prochain arrêt ${esc(D.arrets[r.e.c.p.a[r.e.pos.suivant]][2])}</span></button>`).join("")
     : '<p class="discret">Aucun arrêt ni véhicule en circulation sur les lignes affichées.</p>';
